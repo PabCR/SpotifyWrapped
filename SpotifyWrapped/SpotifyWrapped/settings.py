@@ -50,7 +50,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'Config.urls'
+ROOT_URLCONF = 'SpotifyWrapped.SpotifyWrapped.urls'
 
 TEMPLATES = [
     {
@@ -68,7 +68,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'Config.wsgi.application'
+WSGI_APPLICATION = 'SpotifyWrapped.SpotifyWrapped.wsgi.application'
 
 
 # Database
