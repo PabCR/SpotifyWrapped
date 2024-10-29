@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="{% static 'wrapped_app/styles.css' %}">
+
+    <meta charset="UTF-8">
+    <title>Register</title>
+</head>
+<body>
+    <a href="{% url 'prelogin' %}" class="back-button">Home</a>
+    <h2>Register</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <label>Username</label>
+        <input type="text" name="username" placeholder="spotify username..." required>
+        <label>Password</label>
+        <input type="password" name="password" placeholder="spotify password..." required>
+        <button type="submit">Register</button>
+    </form>
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+</body>
+</html>

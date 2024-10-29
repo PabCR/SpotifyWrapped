@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="{% static 'wrapped_app/styles.css' %}">
+
+    <meta charset="UTF-8">
+    <title>Welcome to Wrapped</title>
+    <link rel="stylesheet" href="{% static 'wrapped_app/styles.css' %}">
+</head>
+<body>
+    <div class="container">
+        <img src="{% static 'wrapped_app/spotify_logo.png' %}" alt="Spotify Logo" class="logo">
+        <h2>Welcome to Wrapped</h2>
+        <a href="{% url 'login' %}" class="btn">Login</a>
+        <a href="{% url 'register' %}" class="btn">Register</a>
+    </div>
+</body>
+</html>
