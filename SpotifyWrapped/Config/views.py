@@ -3,4 +3,4 @@ from django.shortcuts import render
 
 
 def home(request):
-    return render(request, 'SpotifyWrapped/home.html')
+    return render(request, 'SpotifyWrapped/wrapped/templates/home.html')
