@@ -21,4 +21,6 @@ import SpotifyWrapped.SpotifyWrapped.views as views
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.home, name='home'),
+    path('spotify/', views.spotify_chatbot, name='spotify_chatbot'),
+    path('spotify/callback/', views.spotify_callback, name='spotify_callback'),
 ]

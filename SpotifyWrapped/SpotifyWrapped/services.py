@@ -1,6 +1,9 @@
+import openai
 from django.conf import settings
 import spotipy
 from spotipy.oauth2 import SpotifyOAuth
+
+openai.api_key = settings.CHATBOT_KEY
 
 def get_spotify_client():
     """
@@ -14,6 +17,47 @@ def get_spotify_client():
     )
     return spotipy.Spotify(auth_manager=auth_manager)
 
+def get_user_top_data():
+    """
+    Retrieves the top tracks and artists for the authenticated user.
+    Returns a dictionary with lists of top tracks and artists.
+    """
+    sp = get_spotify_client()
+    
+    # Fetch user's top tracks and top artists
+    top_tracks = sp.current_user_top_tracks(limit=10)
+    top_artists = sp.current_user_top_artists(limit=5)
+
+    # Extract track names and artist names
+    track_names = [track['name'] for track in top_tracks['items']]
+    artist_names = [artist['name'] for artist in top_artists['items']]
+    
+    return {
+        'tracks': track_names,
+        'artists': artist_names
+    }
+
+def generate_chatbot_response(top_data):
+    """
+    Uses OpenAI API to create a personalized message based on the user’s top artists and tracks.
+    """
+    # Prepare a prompt based on the user's data
+    prompt = (
+        f"The user has been listening to artists such as {', '.join(top_data['artists'][:3])} "
+        f"and tracks like {', '.join(top_data['tracks'][:3])}. "
+        f"Generate an insightful and fun comment about their music taste."
+    )
+
+    # Call OpenAI's API to generate a response
+    response = openai.Completion.create(
+        engine="text-davinci-003",
+        prompt=prompt,
+        max_tokens=60,
+        temperature=0.7
+    )
+
+    # Extract the text of the response
+    return response.choices[0].text.strip()
 
 
 
