@@ -168,6 +168,7 @@
                 width: 80%;
             }
         }
+
     </style>
 </head>
 <body>
@@ -176,6 +177,10 @@
     <header>
         <h1>Your Spotify Wrapped 2024</h1>
     </header>
+
+    <div class="contact-button">
+        <a href="{% url 'contact' %}" class="button-64" role="button"><span class="text">Contact the Developers</span></a>
+    </div>
 
     <!-- Hero Section -->
     <section class="hero">
@@ -239,7 +244,8 @@
         <p>Share your Wrapped on social media!</p>
         <a href="#">Facebook</a> | 
         <a href="#">Twitter</a> | 
-        <a href="#">Instagram</a>
+        <a href="#">Instagram</a> | 
+        <a href="{% url 'contact' %}">Contact the Developers</a>
     </footer>
 
 </body>
