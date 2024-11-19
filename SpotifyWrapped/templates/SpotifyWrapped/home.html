@@ -24,39 +24,83 @@
             font-size: 2em;
         }
 
-        /* Hero Section */
-        .hero {
-            background: url('https://via.placeholder.com/1920x600') center center / cover no-repeat;
-            height: 600px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-        }
-
-        .hero::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(18, 18, 18, 0.7);
-        }
-
-        .hero-content {
-            position: relative;
+        /* Summary Section */
+        .summary-section {
+            background-color: #181818;
+            padding: 40px 20px;
             text-align: center;
-            z-index: 1;
+            margin: 20px 0;
         }
 
-        .hero-content h2 {
-            font-size: 3em;
+        .summary-section h2 {
+            font-size: 1.8em;
             margin-bottom: 20px;
         }
 
-        .hero-content p {
-            font-size: 1.2em;
+        /* Glowing Button */
+        .button-85 {
+            padding: 0.6em 2em;
+            border: none;
+            outline: none;
+            color: #ffffff;
+            background: #111;
+            cursor: pointer;
+            position: relative;
+            z-index: 0;
+            border-radius: 10px;
+            user-select: none;
+            touch-action: manipulation;
+            font-weight: bold;
+        }
+
+        .button-85:before {
+            content: "";
+            background: linear-gradient(
+                45deg,
+                #ff0000,
+                #ff7300,
+                #fffb00,
+                #48ff00,
+                #00ffd5,
+                #002bff,
+                #7a00ff,
+                #ff00c8,
+                #ff0000
+            );
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            background-size: 400%;
+            z-index: -1;
+            filter: blur(5px);
+            width: calc(100% + 4px);
+            height: calc(100% + 4px);
+            animation: glowing-button-85 20s linear infinite;
+            border-radius: 10px;
+        }
+
+        @keyframes glowing-button-85 {
+            0% {
+                background-position: 0 0;
+            }
+            50% {
+                background-position: 400% 0;
+            }
+            100% {
+                background-position: 0 0;
+            }
+        }
+
+        .button-85:after {
+            z-index: -1;
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #222;
+            left: 0;
+            top: 0;
+            border-radius: 10px;
         }
 
         /* Statistics Section */
@@ -174,15 +218,15 @@
 
     <!-- Header -->
     <header>
-        <h1>Your Spotify Wrapped 2024</h1>
+        <h1>Thank You for Listening!</h1>
     </header>
 
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="hero-content">
-            <h2>Thank You for Listening!</h2>
-            <p>Here's a summary of your listening habits this year.</p>
-        </div>
+    <!-- Summary Section -->
+    <section class="summary-section">
+        <h2>Here's a summary of your listening habits this year.</h2>
+        <form action="{% url 'wrapped_page' %}" method="get">
+            <button type="submit" class="button-85">Take me to my Wrapped</button>
+        </form>
     </section>
 
     <!-- Statistics Section -->
@@ -207,7 +251,6 @@
 
     <!-- Top Artists and Songs -->
     <section class="top-list">
-        <!-- Top Artists -->
         <div class="list-section">
             <h2>Top Artists</h2>
             <div class="list-item">
@@ -217,10 +260,7 @@
                     <p>Listening Time: 50h</p>
                 </div>
             </div>
-            <!-- Repeat .list-item as needed -->
         </div>
-
-        <!-- Top Songs -->
         <div class="list-section">
             <h2>Top Songs</h2>
             <div class="list-item">
@@ -230,15 +270,14 @@
                     <p>Plays: 120</p>
                 </div>
             </div>
-            <!-- Repeat .list-item as needed -->
         </div>
     </section>
 
     <!-- Footer -->
     <footer>
         <p>Share your Wrapped on social media!</p>
-        <a href="#">Facebook</a> | 
-        <a href="#">Twitter</a> | 
+        <a href="#">Facebook</a> |
+        <a href="#">Twitter</a> |
         <a href="#">Instagram</a>
     </footer>
 
