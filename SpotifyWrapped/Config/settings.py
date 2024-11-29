@@ -14,6 +14,7 @@ from pathlib import Path
 import os
 from dotenv import load_dotenv
 
+
 load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -33,6 +34,20 @@ ALLOWED_HOSTS = []
 
 
 # Application definition
+LOGGING = {
+    'version': 1,
+    'handlers': {
+        'console':{
+            'class':'logging.StreamHandler',
+        },
+    },
+    'loggers': {
+        'wrapped': {  # Replace 'wrapped' with your app's name
+            'handlers': ['console'],
+            'level': 'DEBUG',
+        },
+    },
+}
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -40,7 +55,9 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
-    'django.contrib.staticfiles', 
+    'django.contrib.staticfiles',
+    'SpotifyWrapped.wrapped',
+    'django.contrib.humanize',
 ]
 
 MIDDLEWARE = [
@@ -58,7 +75,7 @@ ROOT_URLCONF = 'SpotifyWrapped.Config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'wrapped' / 'templates'],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -120,7 +137,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
 STATIC_URL = 'static/'
-STATICFILES_DIRS = [BASE_DIR / "wrapped" / "static"]
+STATICFILES_DIRS = [BASE_DIR / 'wrapped' / 'static']
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field

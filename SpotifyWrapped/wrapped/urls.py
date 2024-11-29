@@ -1,9 +1,15 @@
-from django.urls import path
+from django.contrib import admin
+from django.urls import path, include
 from . import views
 
 urlpatterns = [
-    path('', views.prelogin, name='prelogin'),  # Shows the pre-login screen
-    path('login/', views.login_view, name='login'),  # Redirected to login if they click login button
-    path('callback/', views.callback_view, name='callback'),  # Add this line
-    path('home/', views.home, name='home'),  # Existing home page shown after successful login
+    path('prelogin', views.prelogin, name='prelogin'),  # Shows the pre-login screen
+    path('', views.home, name='home'),  # Set home page as default
+    path('login/', views.login_view, name='login'),
+    path('callback/', views.callback_view, name='callback'),
+    path('logout/', views.logout_view, name='logout'),
+    path('profile/', views.profile, name='profile'),
+    path('previous_wrap/', views.previous_wrap, name='previous_wrap'),
+    path('delete_account/', views.delete_account, name='delete_account'),
 ]
+

@@ -4,20 +4,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Profile</title>
+    <title>Your Profile</title>
+    
 </head>
 <body>
-    <h1>User Profile</h1>
-    <h2>Username: {{ user.username }}</h2>
-    <h3>Your Wraps:</h3>
-    <ul>
-        {% for wrap in wraps %}
-            <li>{{ wrap }}</li>  <!-- Customize this based on how wraps are represented -->
-        {% empty %}
-            <li>No wraps available.</li>
-        {% endfor %}
-    </ul>
-    <a href="{% url 'logout' %}">Logout</a>
-    <a href="{% url 'delete_account' %}">Delete Account</a>
+    <header>
+        <h1>Your Profile</h1>
+        <a href="{% url 'home' %}" class="back-button">Back to Home</a>
+    </header>
+
+    <main>
+        <section class="profile-info">
+            <h2>Username</h2>
+            <p>{{ user_data.username }}</p>
+            <!-- Add any other user information you want to display -->
+        </section>
+    </main>
 </body>
 </html>
