@@ -22,5 +22,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.home, name='home'),
     path('spotify/', views.spotify_chatbot, name='spotify_chatbot'),
+    path('spotify/wrapped/', views.spotify_wrapped, name='spotify_wrapped'),  # Added wrapped view
     path('spotify/callback/', views.spotify_callback, name='spotify_callback'),
 ]

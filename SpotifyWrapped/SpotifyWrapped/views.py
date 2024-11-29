@@ -6,6 +6,16 @@ from .services import get_user_top_data, generate_chatbot_response
 def home(request):
     return render(request, 'SpotifyWrapped/home.html')
 
+def spotify_wrapped(request):
+    # Get user's top Spotify data
+    top_data = get_user_top_data()
+
+    # Pass the data to the template
+    return render(request, 'SpotifyWrapped/spotify_wrapped.html', {
+        'tracks': top_data['tracks'],
+        'artists': top_data['artists'],
+    })
+
 def spotify_chatbot(request):
     # Get top Spotify data
     top_data = get_user_top_data()

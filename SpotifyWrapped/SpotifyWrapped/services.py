@@ -29,11 +29,19 @@ def get_user_top_data():
     top_artists = sp.current_user_top_artists(limit=5)
 
     # Extract track names and artist names
-    track_names = [track['name'] for track in top_tracks['items']]
+
+    tracks = [
+        {
+            'name': track['name'],
+            'artist': track['artists'][0]['name'],
+            'preview_url': track['preview_url'],  # Preview URL for 30-second clip
+        }
+        for track in top_tracks['items'] if track['preview_url']
+    ]
     artist_names = [artist['name'] for artist in top_artists['items']]
-    
+
     return {
-        'tracks': track_names,
+        'tracks': tracks,
         'artists': artist_names
     }
 
@@ -44,7 +52,7 @@ def generate_chatbot_response(top_data):
     # Prepare a prompt based on the user's data
     prompt = (
         f"The user has been listening to artists such as {', '.join(top_data['artists'][:3])} "
-        f"and tracks like {', '.join(top_data['tracks'][:3])}. "
+        f"and tracks like {', '.join([track['name'] for track in top_data['tracks'][:3]])}. "
         f"Generate an insightful and fun comment about their music taste."
     )
 
