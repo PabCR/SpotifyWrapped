@@ -16,10 +16,9 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-import SpotifyWrapped.Config.views as views
-from django.urls import path, include
+import SpotifyWrapped.SpotifyWrapped.views as views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('SpotifyWrapped.wrapped.urls')),
+    path('', views.home, name='home'),
 ]
