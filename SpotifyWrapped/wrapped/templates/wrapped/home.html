@@ -45,7 +45,7 @@
             padding: 10px 15px;
             cursor: pointer;
             position: absolute;
-            right: 100px;
+            left: 20px;
             top: 20px;
             font-size: 1em;
             transition: background-color 0.3s;
@@ -303,7 +303,7 @@
     <!-- Hero Section -->
     <section class="hero">
         <div class="hero-content">
-            <h2>Thank You for Listening{{ user_info.display_name|default:"" }}!</h2>
+            <h2>Thank You for Listening {{ user_info.display_name|default:"" }}!</h2>
             <p>Here's a summary of your listening habits this year.</p>
         </div>
     </section>

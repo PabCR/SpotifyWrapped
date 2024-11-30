@@ -201,4 +201,30 @@ def previous_wrap(request):
 
 @spotify_login_required
 def delete_account(request):
+    """
+    Render the delete account confirmation page or handle account deletion.
+    """
+    if request.method == 'POST':
+        user_id = request.session.get('spotify_user_id')
+
+        try:
+            # Delete the user from the database
+            user = SpotifyUser.objects.get(id=user_id)
+            user.delete()
+
+            # Clear the session and log out the user
+            request.session.flush()
+
+            # Notify the user
+            messages.success(request, "Your account has been successfully deleted.")
+
+            # Redirect to prelogin or home page after account deletion
+            return redirect('prelogin')  # Redirect to login page
+
+        except SpotifyUser.DoesNotExist:
+            # Handle case where no user is found
+            messages.error(request, "No account found to delete.")
+            return redirect('home')  # Go back to the home page if user not found
+
+    # If the request is GET, render the delete account confirmation page
     return render(request, 'wrapped/delete_account.html')
