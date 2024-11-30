@@ -6,6 +6,7 @@ from .models import SpotifyUser
 import requests
 import base64
 import urllib.parse
+from together import Together
 from django.utils.crypto import get_random_string
 
 # Utility Functions
@@ -183,33 +184,66 @@ def callback_view(request):
     request.session['spotify_user_id'] = spotify_user.id
     return redirect('home')
 
+def openai_api_call(prompt):
+    """
+    Make a call to OpenAI's Chat API using the provided prompt.
+    """
+    client = Together(api_key=settings.TOGETHER_API_KEY)
+    try:
+        # Call the Together API for the model completion
+        response = client.chat.completions.create(
+            model="meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
+            messages=[{"role": "user", "content": prompt}],
+            max_tokens=512,
+            temperature=0.7,
+            top_p=0.7,
+            top_k=50,
+            repetition_penalty=1,
+            stop=["<|eot_id|>", "<|eom_id|>"],
+            stream=False
+        )
+        # Get the content from the model's response
+        model_output = response.choices[0].message.content
+        return model_output
+    except requests.exceptions.RequestException as e:
+        print(f"Error annotating sentence: {e}")
+        return {"Error": str(e)}
+
+    
 @spotify_login_required
 def home(request):
     """
-    Display user's Spotify Wrapped data.
+    Display user's Spotify Wrapped data and generate AI insights.
     """
-    access_token = request.session['access_token']
+    access_token = request.session.get('access_token')
     try:
+        # Fetch user's Spotify data
         user_info = spotify_api_get('me', access_token)
-        print(f"[DEBUG] User info: {user_info}")
-        top_artists = spotify_api_get('me/top/artists', access_token, params={'limit': 10}).get('items', [])
-        print(f"[DEBUG] Top artists: {top_artists}")
-        top_tracks = spotify_api_get('me/top/tracks', access_token, params={'limit': 10}).get('items', [])
-        print(f"[DEBUG] Top tracks: {top_tracks}")
-        total_minutes = sum(track['duration_ms'] for track in top_tracks) // (1000 * 60)
-        print(f"[DEBUG] Total minutes listened: {total_minutes}")
-    except requests.RequestException as e:
-        print(f"[ERROR] Failed to retrieve Spotify data: {e}")
+        top_artists = spotify_api_get('me/top/artists', access_token, params={'limit': 5}).get('items', [])
+        top_tracks = spotify_api_get('me/top/tracks', access_token, params={'limit': 5}).get('items', [])
+        genres = [artist['genres'] for artist in top_artists]
+        flattened_genres = [genre for sublist in genres for genre in sublist]
+        genre_summary = ", ".join(flattened_genres[:5])  # Limit to 5 genres for brevity
+
+        # Generate AI description based on user's music preferences
+        prompt = f"Describe the personality, thinking style, and clothing preferences of someone who listens to music genres like {genre_summary}. Make sure to space each topic out so it is easy to read."
+        personality_description = openai_api_call(prompt)
+
+    except requests.RequestException:
         messages.error(request, "Failed to retrieve your Spotify data.")
         return redirect('logout')
+    except RuntimeError as e:
+        messages.error(request, f"OpenAI Error: {str(e)}")
+        personality_description = "Unable to generate insights at this time."
 
     context = {
         'user_info': user_info,
         'top_artists': top_artists,
         'top_tracks': top_tracks,
-        'total_minutes': total_minutes,
+        'personality_description': personality_description,
     }
     return render(request, 'wrapped/home.html', context)
+
 
 def logout_view(request):
     """
@@ -234,3 +268,9 @@ def previous_wrap(request):
 def delete_account(request):
     print("[DEBUG] Rendering delete_account page.")
     return render(request, 'wrapped/delete_account.html')
+
+def contact(request):
+    """
+    Display the Contact Us page.
+    """
+    return render(request, 'wrapped/contact.html')
