@@ -11,5 +11,6 @@ urlpatterns = [
     path('profile/', views.profile, name='profile'),
     path('previous_wrap/', views.previous_wrap, name='previous_wrap'),
     path('delete_account/', views.delete_account, name='delete_account'),
+    path('contact/', views.contact, name='contact'),  
 ]
 

@@ -16,10 +16,20 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-import SpotifyWrapped.Config.views as views
-from django.urls import path, include
+import SpotifyWrapped.wrapped.views as wrapped_views
+import SpotifyWrapped.Config.views as config_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('SpotifyWrapped.wrapped.urls')),
+    path('contact/', config_views.contact_developers, name='contact'),
+    path('', config_views.home, name='home'),
+    path('logout/', wrapped_views.logout_view, name='logout'),
+    path('previous_wrap/', wrapped_views.previous_wrap, name='previous_wrap'),
+    path('delete_account/', wrapped_views.delete_account, name='delete_account'),
+    path('prelogin', wrapped_views.prelogin, name='prelogin'),  # Shows the pre-login screen
+    path('', wrapped_views.home, name='home'),  # Set home page as default
+    path('login/', wrapped_views.login_view, name='login'),
+    path('callback/', wrapped_views.callback_view, name='callback'),
+    path('logout/', wrapped_views.logout_view, name='logout'),
+    path('profile/', wrapped_views.profile, name='profile'),
 ]
