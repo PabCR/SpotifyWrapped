@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify Wrapped 2024</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+        }
+
+        /* Header */
+        header {
+            background-color: #1DB954;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2em;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 600px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            background-color: #181818;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 100%;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: transform 1s ease;
+        }
+
+        .slide.active {
+            transform: translateX(-100%);
+        }
+
+        .slide.previous {
+            transform: translateX(0);
+        }
+
+        .slide.hidden {
+            transform: translateX(100%);
+        }
+
+        .slide h2 {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .slide p {
+            font-size: 1.2em;
+        }
+
+        /* Navigation Dots */
+        .dots {
+            position: absolute;
+            bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #b3b3b3;
+            cursor: pointer;
+        }
+
+        .dot.active {
+            background-color: #1DB954;
+        }
+
+        /* Footer */
+        footer {
+            background-color: #1DB954;
+            padding: 20px;
+            text-align: center;
+            color: #121212;
+        }
+
+        footer a {
+            color: #121212;
+            margin: 0 10px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <h1>Your Spotify Wrapped 2024</h1>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <!-- Slide Content -->
+        <div class="slide previous">
+            <h2>Welcome to Your Spotify Wrapped!</h2>
+            <p>A journey through your music and podcasts this year.</p>
+        </div>
+        <div class="slide hidden">
+            <h2>Total Minutes Listened</h2>
+            <p>1,234 minutes of music and podcasts!</p>
+        </div>
+        <div class="slide hidden">
+            <h2>Your Top Genre</h2>
+            <p>Pop was your most listened genre this year.</p>
+        </div>
+        <div class="slide hidden">
+            <h2>Your Top Artist</h2>
+            <p>Artist Name with 50 hours of listening time!</p>
+        </div>
+        <div class="slide hidden">
+            <h2>Your Top Song</h2>
+            <p>"Song Title" played 120 times!</p>
+        </div>
+        <div class="slide hidden">
+            <h2>New Discoveries</h2>
+            <p>You discovered 20 new artists this year!</p>
+        </div>
+        <div class="slide hidden">
+            <h2>Favorite Podcast</h2>
+            <p>"Podcast Title" kept you company for 10 hours.</p>
+        </div>
+        <div class="slide hidden">
+            <h2>Thank You!</h2>
+            <p>Thank you for making this year musical.</p>
+        </div>
+
+        <!-- Dots Navigation -->
+        <div class="dots">
+            <span class="dot active" data-slide="0"></span>
+            <span class="dot" data-slide="1"></span>
+            <span class="dot" data-slide="2"></span>
+            <span class="dot" data-slide="3"></span>
+            <span class="dot" data-slide="4"></span>
+            <span class="dot" data-slide="5"></span>
+            <span class="dot" data-slide="6"></span>
+            <span class="dot" data-slide="7"></span>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>Share your Wrapped on social media!</p>
+        <a href="#">Facebook</a> | 
+        <a href="#">Twitter</a> | 
+        <a href="#">Instagram</a>
+    </footer>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('.dot');
+        let currentIndex = 0;
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active', 'previous', 'hidden');
+                if (i === index) {
+                    slide.classList.add('active');
+                } else if (i === (index - 1 + slides.length) % slides.length) {
+                    slide.classList.add('previous');
+                } else {
+                    slide.classList.add('hidden');
+                }
+            });
+
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === index);
+            });
+        }
+
+        function nextSlide() {
+            currentIndex = (currentIndex + 1) % slides.length;
+            showSlide(currentIndex);
+        }
+
+        dots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                currentIndex = Number(dot.dataset.slide);
+                showSlide(currentIndex);
+            });
+        });
+
+        setInterval(nextSlide, 5000); // Change slides every 5 seconds
+    </script>
+
+</body>
+</html>
