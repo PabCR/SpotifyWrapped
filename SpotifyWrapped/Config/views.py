@@ -6,7 +6,7 @@ from django.conf import settings
 
 
 def home(request):
-    return render(request, 'SpotifyWrapped/home.html')
+    return render(request, 'wrapped/home.html')
 
 def contact_developers(request):
     if request.method == 'POST':
