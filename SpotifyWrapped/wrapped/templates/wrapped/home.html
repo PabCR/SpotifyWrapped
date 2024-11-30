@@ -287,118 +287,115 @@
 </head>
 <body>
 
-    <!-- Header -->
-    <header>
-        <h1>Your Spotify Wrapped 2024</h1>
-        <button class="theme-toggle" onclick="toggleTheme()">Theme🌓</button>
-        <button class="settings-button" onclick="toggleDropdown()">⚙️ Settings</button>
-        <div class="dropdown" id="settingsDropdown">
-            <a class="dropdown-item" href="{% url 'logout' %}">Logout</a>
-            <a class="dropdown-item" href="{% url 'previous_wrap' %}">View Previous Wrap</a>
-            <a class="dropdown-item" href="{% url 'delete_account' %}">Delete Account</a>
-            <a class="dropdown-item" href="{% url 'profile' %}">Profile</a>
-        </div>
-    </header>
+<!-- Header -->
+<header>
+    <h1>Your Spotify Wrapped 2024</h1>
+    <button class="theme-toggle" onclick="toggleTheme()">Theme 🌓</button>
+    <button class="settings-button" onclick="toggleDropdown()">⚙️ Settings</button>
+    <div class="dropdown" id="settingsDropdown">
+        <a class="dropdown-item" href="{% url 'logout' %}">Logout</a>
+        <a class="dropdown-item" href="{% url 'previous_wrap' %}">View Previous Wrap</a>
+        <a class="dropdown-item" href="{% url 'delete_account' %}">Delete Account</a>
+        <a class="dropdown-item" href="{% url 'profile' %}">Profile</a>
+    </div>
+</header>
 
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="hero-content">
-            <h2>Thank You for Listening {{ user_info.display_name|default:"" }}!</h2>
-            <p>Here's a summary of your listening habits this year.</p>
-        </div>
-    </section>
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <h2>Thank You for Listening {{ user_info.display_name|default:"" }}!</h2>
+        <p>Here's a summary of your listening habits this year.</p>
+    </div>
+</section>
 
-    <!-- Statistics Section -->
-    <section class="stats">
-        <div class="stat-item">
-            <h3>{{ total_minutes|intcomma }}</h3>
-            <p>Minutes Listened</p>
-        </div>
-        <div class="stat-item">
-            <h3>{{ top_artists|length }}</h3>
-            <p>Top Artists</p>
-        </div>
-        <div class="stat-item">
-            <h3>{{ top_tracks|length }}</h3>
-            <p>Top Songs</p>
-        </div>
-        <!-- Add more statistics as needed -->
-    </section>
+<!-- Statistics Section -->
+<section class="stats">
+    <div class="stat-item">
+        <h3>{{ total_minutes|intcomma }}</h3>
+        <p>Minutes Listened</p>
+    </div>
+    <div class="stat-item">
+        <h3>{{ top_artists|length }}</h3>
+        <p>Top Artists</p>
+    </div>
+    <div class="stat-item">
+        <h3>{{ top_tracks|length }}</h3>
+        <p>Top Songs</p>
+    </div>
+</section>
 
-    <!-- Top Artists and Songs -->
-    <section class="top-list">
-        <!-- Top Artists -->
-        <div class="list-section">
-            <h2>Top Artists</h2>
-            {% for artist in top_artists %}
-            <div class="list-item">
-                <img src="{{ artist.images.0.url }}" alt="{{ artist.name }}">
-                <div>
-                    <h4>{{ artist.name }}</h4>
-                    <p>Genres: {{ artist.genres|join:", " }}</p>
-                </div>
+<!-- Top Artists and Songs -->
+<section class="top-list">
+    <!-- Top Artists -->
+    <div class="list-section">
+        <h2>Top Artists</h2>
+        {% for artist in top_artists %}
+        <div class="list-item">
+            <img src="{{ artist.images.0.url }}" alt="{{ artist.name }}">
+            <div>
+                <h4>{{ artist.name }}</h4>
+                <p>Genres: {{ artist.genres|join:", " }}</p>
             </div>
-            {% endfor %}
         </div>
+        {% endfor %}
+    </div>
 
-        <!-- Top Songs -->
-        <div class="list-section">
-            <h2>Top Songs</h2>
-            {% for track in top_tracks %}
-            <div class="list-item">
-                <img src="{{ track.album.images.0.url }}" alt="{{ track.name }}">
-                <div>
-                    <h4>{{ track.name }}</h4>
-                    <p>Artist: {{ track.artists.0.name }}</p>
-                </div>
+    <!-- Top Songs -->
+    <div class="list-section">
+        <h2>Top Songs</h2>
+        {% for track in top_tracks %}
+        <div class="list-item">
+            <img src="{{ track.album.images.0.url }}" alt="{{ track.name }}">
+            <div>
+                <h4>{{ track.name }}</h4>
+                <p>Artist: {{ track.artists.0.name }}</p>
             </div>
-            {% endfor %}
         </div>
-    </section>
+        {% endfor %}
+    </div>
+</section>
 
-    <!-- Footer -->
-    <footer>
-        <p>Share your Wrapped on social media!</p>
-        <a href="#">Facebook</a> |
-        <a href="#">Twitter</a> |
-        <a href="#">Instagram</a>
-    </footer>
+<!-- Footer -->
+<footer>
+    <p>Share your Wrapped on social media!</p>
+    <a href="#">Facebook</a> |
+    <a href="#">Twitter</a> |
+    <a href="#">Instagram</a>
+</footer>
 
-    <script>
-        // Theme toggle functionality
-        function toggleTheme() {
-            document.documentElement.classList.toggle('light-mode');
-            // Optionally, save user's preference to localStorage
-            const isLightMode = document.documentElement.classList.contains('light-mode');
-            localStorage.setItem('theme', isLightMode ? 'light' : 'dark');
+<script>
+    // Theme toggle functionality
+    function toggleTheme() {
+        document.documentElement.classList.toggle('light-mode');
+        const isLightMode = document.documentElement.classList.contains('light-mode');
+        localStorage.setItem('theme', isLightMode ? 'light' : 'dark');
+    }
+
+    // Apply saved theme preference or system preference
+    document.addEventListener('DOMContentLoaded', () => {
+        const savedTheme = localStorage.getItem('theme');
+        const prefersDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (savedTheme === 'light' || (!savedTheme && !prefersDarkMode)) {
+            document.documentElement.classList.add('light-mode');
         }
+    });
 
-        // Check for saved theme preference or system preference on page load
-        document.addEventListener('DOMContentLoaded', () => {
-            const savedTheme = localStorage.getItem('theme');
-            const prefersDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    // Dropdown toggle functionality
+    function toggleDropdown() {
+        const dropdown = document.getElementById('settingsDropdown');
+        dropdown.classList.toggle('show');
+    }
 
-            if (savedTheme === 'light' || (savedTheme === null && !prefersDarkMode)) {
-                document.documentElement.classList.add('light-mode');
-            }
-        });
-
-        // Dropdown toggle functionality
-        function toggleDropdown() {
+    // Close dropdown if clicked outside
+    window.onclick = function(event) {
+        if (!event.target.matches('.settings-button')) {
             const dropdown = document.getElementById('settingsDropdown');
-            dropdown.classList.toggle('show');
-        }
-
-        // Close the dropdown if the user clicks outside of it
-        window.onclick = function(event) {
-            if (!event.target.matches('.settings-button')) {
-                const dropdown = document.getElementById('settingsDropdown');
-                if (dropdown.classList.contains('show')) {
-                    dropdown.classList.remove('show');
-                }
+            if (dropdown.classList.contains('show')) {
+                dropdown.classList.remove('show');
             }
-        };
-    </script>
+        }
+    };
+</script>
 
 </body>
 </html>
