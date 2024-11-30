@@ -20,5 +20,6 @@ import SpotifyWrapped.SpotifyWrapped.views as views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('contact/', views.contact_developers, name='contact'),
     path('', views.home, name='home'),
 ]
