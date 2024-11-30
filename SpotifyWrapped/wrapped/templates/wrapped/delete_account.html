@@ -26,6 +26,16 @@
             --bg-overlay: rgba(255, 255, 255, 0.7);
         }
 
+        /* Christmas theme styles */
+        :root.christmas-mode {
+            --bg-primary: #fffbf2;
+            --bg-secondary: #f8e7e0;
+            --text-primary: #064420;
+            --text-secondary: #800000;
+            --accent-color: #b22222;
+            --bg-overlay: rgba(255, 255, 255, 0.9);
+        }
+
         body {
             margin: 0;
             font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -161,14 +171,17 @@
     </footer>
 
     <script>
-        // Apply saved theme preference or system preference
         document.addEventListener('DOMContentLoaded', () => {
             const savedTheme = localStorage.getItem('theme');
             const prefersDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
 
-            // Apply light mode if saved preference is light or if no preference is saved and system preference is light
-            if (savedTheme === 'light' || (!savedTheme && !prefersDarkMode)) {
-                document.documentElement.classList.add('light-mode');
+            // Determine and apply theme
+            if (savedTheme === 'christmas') {
+                document.documentElement.classList.add('christmas-mode');
+            } else if (savedTheme === 'dark' || (!savedTheme && prefersDarkMode)) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'light');
             }
         });
     </script>

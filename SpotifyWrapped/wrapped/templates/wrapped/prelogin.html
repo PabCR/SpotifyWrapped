@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
     {% load static %}
     <meta charset="UTF-8">
@@ -23,6 +23,14 @@
             --btn-hover: #1ed760;
         }
 
+        :root.christmas-mode {
+            --background-color: #fffbf2;
+            --text-color: #006400;
+            --container-background: #f8e7e0;
+            --btn-background: #800000;
+            --btn-hover: #b22222;
+        }
+
         /* Global Styles */
         * {
             margin: 0;
@@ -42,7 +50,6 @@
             position: relative;
         }
 
-        /* Spotify logo styling */
         .spotify {
             position: absolute;
             width: 240px;
@@ -67,7 +74,6 @@
             }
         }
 
-        /* Container */
         .container {
             text-align: center;
             background-color: var(--container-background);
@@ -78,7 +84,6 @@
             z-index: 1;
         }
 
-        /* Header */
         h2 {
             font-size: 1.8rem;
             font-weight: 600;
@@ -86,7 +91,6 @@
             margin-bottom: 3rem;
         }
 
-        /* Buttons */
         .btn {
             display: block;
             width: 100%;
@@ -108,29 +112,7 @@
             background-color: var(--btn-hover);
         }
 
-        /* Theme Toggle */
-        .theme-toggle {
-            position: fixed;
-            top: 10px;
-            right: 10px;
-            background-color: var(--btn-background);
-            border: none;
-            padding: 0.5rem 1rem;
-            border-radius: 5px;
-            color: var(--text-color);
-            cursor: pointer;
-        }
-
-        .theme-toggle:hover {
-            background-color: var(--btn-hover);
-        }
-
-        /* Mobile responsiveness */
         @media (max-width: 768px) {
-            body {
-                padding: 10px;
-            }
-
             .spotify {
                 width: 180px;
                 height: 180px;
@@ -146,7 +128,6 @@
             }
 
             .btn {
-                width: 100%;
                 font-size: 0.9rem;
                 padding: 1rem;
             }
@@ -154,40 +135,34 @@
     </style>
 </head>
 <body>
-    <!-- Theme Toggle Button -->
-    <button id="theme-toggle" class="theme-toggle">Switch to Dark Mode</button>
-
-    <!-- Spotify Logo Element -->
     <div class="spotify">
-        <img src="https://i.imgur.com/4W3wJGh.png" alt="Spotify Logo">
+        <img id="spotify-logo" src="https://i.imgur.com/4W3wJGh.png" alt="Spotify Logo">
     </div>
 
-    <!-- Main Container -->
     <div class="container">
         <h2>Welcome to Wrapped</h2>
         <a href="{% url 'login' %}" class="btn">Login</a>
     </div>
 
     <script>
-        // Theme toggling script
-        const toggleButton = document.getElementById('theme-toggle');
-        const currentTheme = localStorage.getItem('theme') || 'light';
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const spotifyLogo = document.getElementById('spotify-logo');
 
-        // Apply saved theme on page load
-        document.documentElement.setAttribute('data-theme', currentTheme);
-        if (currentTheme === 'dark') {
-            toggleButton.textContent = "Switch to Light Mode";
-        }
-
-        // Handle theme toggle
-        toggleButton.addEventListener('click', () => {
-            const newTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-            document.documentElement.setAttribute('data-theme', newTheme);
-            localStorage.setItem('theme', newTheme);
-            toggleButton.textContent = newTheme === 'light' ? "Switch to Dark Mode" : "Switch to Light Mode";
+            // Determine and apply theme
+            if (savedTheme === 'christmas') {
+                document.documentElement.classList.add('christmas-mode');
+                spotifyLogo.src = "https://i.imgur.com/npCdVU7.png"; // Christmas Spotify logo
+            } else if (savedTheme === 'dark' || (!savedTheme && prefersDarkMode)) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                spotifyLogo.src = "https://i.imgur.com/4W3wJGh.png"; // Default dark theme logo
+            } else {
+                document.documentElement.setAttribute('data-theme', 'light');
+                spotifyLogo.src = "https://i.imgur.com/4W3wJGh.png"; // Default light theme logo
+            }
         });
 
-        // Bouncing animation script
         const logo = document.querySelector('.spotify');
         let xPos = 0;
         let yPos = 0;
@@ -200,27 +175,24 @@
             const screenWidth = window.innerWidth;
             const screenHeight = window.innerHeight;
 
-            // Update logo position
             xPos += xSpeed;
             yPos += ySpeed;
 
-            // Check for collisions with the screen edges
             if (xPos + logoWidth >= screenWidth || xPos <= 0) {
-                xSpeed *= -1; // Reverse x direction
+                xSpeed *= -1;
             }
             if (yPos + logoHeight >= screenHeight || yPos <= 0) {
-                ySpeed *= -1; // Reverse y direction
+                ySpeed *= -1;
             }
 
-            // Apply new position
             logo.style.left = `${xPos}px`;
             logo.style.top = `${yPos}px`;
 
             requestAnimationFrame(animateLogo);
         }
 
-        // Start the animation
         animateLogo();
     </script>
 </body>
 </html>
+
