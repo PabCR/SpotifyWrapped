@@ -16,6 +16,7 @@ from dotenv import load_dotenv
 from decouple import config
 
 
+
 load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -149,3 +150,5 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 SPOTIFY_CLIENT_ID = config('SPOTIFY_CLIENT_ID')
 SPOTIFY_CLIENT_SECRET = config('SPOTIFY_CLIENT_SECRET')
 SPOTIFY_REDIRECT_URI = config('SPOTIFY_REDIRECT_URI')
+OPENAI_API_KEY = config("OPEN_AI_KEY")
+TOGETHER_API_KEY = config("TOGETHER_API_KEY")

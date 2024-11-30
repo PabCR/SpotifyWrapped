@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us</title>
+    <style>
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #1c1c1c;
+            color: #ffffff;
+            display: flex;
+            justify-content: center; /* Center the grid horizontally */
+            align-items: center;    /* Center the grid vertically */
+            flex-direction: column; /* Allow stacking with the Back button below */
+            min-height: 100vh;      /* Ensure full viewport height */
+            padding: 2rem;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 600;
+            color: #1db954;
+            margin-bottom: 2rem;
+        }
+
+        p {
+            text-align: center;
+            font-size: 1rem;
+            color: #cccccc;
+            margin-bottom: 2rem;
+        }
+
+        /* Card Grid */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr); /* Create 5 equal columns */
+            gap: 1.5rem; /* Gap between the cards */
+            justify-items: center; /* Center the cards horizontally within each column */
+            align-items: center;   /* Center the cards vertically within each column */
+            margin-bottom: 2rem; /* Add space below the grid */
+        }
+
+        /* Individual Card */
+        .card {
+            background-color: #2c2c2c;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            width: 100%; /* Ensure the cards stretch to fill the column */
+            max-width: 300px; /* Set a max width to prevent oversized cards */
+        }
+
+        .card h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1db954;
+            margin-bottom: 1rem;
+        }
+
+        .card p {
+            font-size: 1rem;
+            color: #cccccc;
+            margin: 0.5rem 0;
+        }
+
+        /* Back Button */
+        .back-button {
+            background-color: #1db954;
+            color: #ffffff;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .back-button:hover {
+            background-color: #1ed760;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .card-grid {
+                grid-template-columns: repeat(2, 1fr); /* Two cards per row */
+            }
+        }
+
+        @media (max-width: 480px) {
+            .card-grid {
+                grid-template-columns: 1fr; /* Single column for small screens */
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Contact Our Team</h1>
+    <p>Reach out to any of our team members for assistance.</p>
+
+    <div class="card-grid">
+        <!-- Card 1 -->
+        <div class="card">
+            <h2>Akshar Ravichandran</h2>
+            <p>Role: Project Manager</p>
+            <p>Email: akshar.ravichandran@gmail.com</p>
+            <p>Phone: +1 (443) 763-0168</p>
+        </div>
+        <!-- Card 2 -->
+        <div class="card">
+            <h2>Rick Berglund</h2>
+            <p>Role: Backend Engineer</p>
+            <p>Email: jane.smith@wrapped.com</p>
+            <p>Phone: +1 (123) 456-7892</p>
+        </div>
+        <!-- Card 3 -->
+        <div class="card">
+            <h2>Samuel Ling</h2>
+            <p>Role: Frontend Engineer</p>
+            <p>Email: emily.brown@wrapped.com</p>
+            <p>Phone: +1 (123) 456-7893</p>
+        </div>
+        <!-- Card 4 -->
+        <div class="card">
+            <h2>Pablo Alvarez Barboza</h2>
+            <p>Role: Full-Stack Engineer</p>
+            <p>Email: michael.lee@wrapped.com</p>
+            <p>Phone: +1 (123) 456-7894</p>
+        </div>
+        <!-- Card 5 -->
+        <div class="card">
+            <h2>Eric Guenoun</h2>
+            <p>Role: Backend Engineer</p>
+            <p>Email: sarah.green@wrapped.com</p>
+            <p>Phone: +1 (123) 456-7895</p>
+        </div>
+    </div>
+
+    <!-- Back to Home Button -->
+    <a href="/" class="back-button">Back to Home</a>
+</body>
+</html>
