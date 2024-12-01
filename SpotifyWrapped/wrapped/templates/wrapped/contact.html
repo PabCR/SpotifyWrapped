@@ -24,13 +24,14 @@
             --btn-hover: #1ED760;
         }
 
-        :root.christmas-mode {
-            --background-color: #fffbf2;
-            --text-color: #006400;
-            --card-background: #f8e7e0;
-            --highlight-color: #800000;
-            --btn-background: #800000;
-            --btn-hover: #b22222;
+        [data-theme="christmas"] {
+            --background-color: #fffbf2; /* Primary background */
+            --card-background: #f8e7e0; /* Secondary background */
+            --text-color: #064420; /* Primary text */
+            --highlight-color: #800000; /* Secondary text */
+            --btn-background: #b22222; /* Accent color */
+            --btn-hover: #cc3333; /* Slightly lighter accent for hover */
+            --overlay-background: rgba(255, 255, 255, 0.9); /* Background overlay */
         }
 
         /* Global Styles */
@@ -45,9 +46,9 @@
             background-color: var(--background-color);
             color: var(--text-color);
             display: flex;
-            justify-content: center;
-            align-items: center;
             flex-direction: column;
+            align-items: center;
+            justify-content: center; /* Center vertically */
             min-height: 100vh;
             padding: 2rem;
         }
@@ -57,14 +58,14 @@
             font-size: 2rem;
             font-weight: 600;
             color: var(--highlight-color);
-            margin-bottom: 2rem;
+            margin-bottom: 1rem;
         }
 
         p {
             text-align: center;
             font-size: 1rem;
             color: var(--text-color);
-            margin-bottom: 2rem;
+            margin-bottom: 1.5rem;
         }
 
         /* Card Grid */
@@ -72,7 +73,7 @@
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             gap: 1.5rem;
-            justify-items: center;
+            justify-content: center;
             align-items: center;
             margin-bottom: 2rem;
         }
@@ -80,32 +81,37 @@
         /* Individual Card */
         .card {
             background-color: var(--card-background);
-            padding: 1.5rem;
+            padding: 1rem;
             border-radius: 10px;
-            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.5);
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
             text-align: center;
-            width: 100%;
-            max-width: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 250px;
+            height: 150px;
         }
 
         .card h2 {
-            font-size: 1.5rem;
+            font-size: 1.25rem;
             font-weight: 600;
             color: var(--highlight-color);
-            margin-bottom: 1rem;
+            margin-bottom: 0.5rem;
         }
 
         .card p {
-            font-size: 1rem;
+            font-size: 0.9rem;
             color: var(--text-color);
-            margin: 0.5rem 0;
+            margin: 0.3rem 0;
+            line-height: 1.2;
         }
 
         /* Back Button */
         .back-button {
             background-color: var(--btn-background);
             color: #ffffff;
-            padding: 1rem 2rem;
+            padding: 0.75rem 1.5rem;
             border: none;
             border-radius: 5px;
             font-size: 1rem;
@@ -114,6 +120,7 @@
             text-decoration: none;
             text-align: center;
             display: inline-block;
+            margin-top: 1rem;
         }
 
         .back-button:hover {
@@ -179,7 +186,7 @@
             const prefersDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
 
             if (savedTheme === 'christmas') {
-                document.documentElement.classList.add('christmas-mode');
+                document.documentElement.setAttribute('data-theme', 'christmas');
             } else if (savedTheme === 'dark' || (!savedTheme && prefersDarkMode)) {
                 document.documentElement.setAttribute('data-theme', 'dark');
             } else {
