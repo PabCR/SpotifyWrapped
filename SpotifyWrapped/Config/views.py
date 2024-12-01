@@ -165,6 +165,8 @@ def callback_view(request):
 
 # Home View with Time Range Selection
 
+# views.py
+
 @spotify_login_required
 def home(request):
     logger.debug("Entered home view")
@@ -234,88 +236,7 @@ def home(request):
     # Calculate total minutes listened
     total_minutes = sum(track['duration_ms'] for track in top_tracks) // (1000 * 60)
 
-    # Save or update SpotifyUser
-    try:
-        spotify_user, created = SpotifyUser.objects.get_or_create(
-            spotify_id=request.session['user_info']['id'],
-            defaults={
-                'display_name': user_info.get('display_name', ''),
-                'email': user_info.get('email', ''),
-                'profile_image_url': user_info['images'][0]['url'] if user_info.get('images') else '',
-                'country': user_info.get('country', ''),
-                'followers': user_info.get('followers', {}).get('total', 0),
-            }
-        )
-        if not created:
-            # Update user info if needed
-            spotify_user.display_name = user_info.get('display_name', spotify_user.display_name)
-            spotify_user.email = user_info.get('email', spotify_user.email)
-            if user_info.get('images'):
-                spotify_user.profile_image_url = user_info['images'][0]['url']
-            spotify_user.country = user_info.get('country', spotify_user.country)
-            spotify_user.followers = user_info.get('followers', {}).get('total', spotify_user.followers)
-            spotify_user.save()
-    except Exception as e:
-        logger.error(f"Error getting or creating SpotifyUser: {e}")
-        messages.error(request, "An error occurred while processing your data.")
-        return redirect('logout')
-
-    # Create WrappedData instance
-    wrapped = WrappedData.objects.create(
-        user=spotify_user,
-        total_minutes=total_minutes,
-        listening_personality=listening_personality,
-        personality_description=personality_description,
-        time_range=time_range,
-        length=length,
-        album_image_url='black.png',  # Default or set appropriately
-    )
-
-    # Associate top genres
-    wrapped.top_genres.set(top_genres_list)
-
-    # Save top artists
-    for artist_data in top_artists:
-        artist_obj, created = Artist.objects.get_or_create(
-            name=artist_data['name'],
-            defaults={
-                'profile_image_url': artist_data['images'][0]['url'] if artist_data.get('images') else '',
-            }
-        )
-        if not created:
-            # Update profile_image_url if needed
-            if artist_data.get('images'):
-                artist_obj.profile_image_url = artist_data['images'][0]['url']
-                artist_obj.save()
-        wrapped.top_artists.add(artist_obj)
-
-    # Save top tracks
-    for track_data in top_tracks:
-        track_obj, created = Track.objects.get_or_create(
-            name=track_data['name'],
-            defaults={
-                'album_image_url': track_data['album']['images'][0]['url'] if track_data.get('album', {}).get('images') else '',
-            }
-        )
-        if not created:
-            # Update album_image_url if needed
-            if track_data.get('album', {}).get('images'):
-                track_obj.album_image_url = track_data['album']['images'][0]['url']
-                track_obj.save()
-        # Add artists to track
-        for artist in track_data['artists']:
-            artist_obj, artist_created = Artist.objects.get_or_create(
-                name=artist['name'],
-                defaults={
-                    'profile_image_url': artist.get('images', [{}])[0].get('url', ''),
-                }
-            )
-            if not artist_created and artist.get('images'):
-                artist_obj.profile_image_url = artist['images'][0]['url']
-                artist_obj.save()
-            track_obj.artists.add(artist_obj)
-        wrapped.top_tracks.add(track_obj)
-
+    # Prepare context without saving WrappedData
     context = {
         'user_info': user_info,
         'top_artists': top_artists,
@@ -330,6 +251,7 @@ def home(request):
     }
 
     return render(request, 'wrapped/home.html', context)
+
 # Logout View
 def logout_view(request):
     logger.debug("Entered logout_view")
@@ -411,7 +333,7 @@ def wrapped_page(request):
         'top_tracks': top_tracks,
         'top_genres': top_genres,
         'listening_personality': insight1,  # Use the API output for insights
-        'fun_commentary': insight2,  # Use the API output for personality
+        'personality_description': insight2,  # Use the API output for personality
         'time_range': time_range,
         'length': length,
         'total_minutes': total_minutes,
@@ -420,8 +342,15 @@ def wrapped_page(request):
     return render(request, 'wrapped/wrapped_page.html', context)
 
 
+# views.py
+
 @spotify_login_required
 def previous_wrap(request):
+    access_token = request.session.get('access_token')
+    if not access_token:
+        messages.error(request, "Session expired. Please log in again.")
+        return redirect('prelogin')
+
     try:
         # Retrieve the Spotify user based on the session information
         spotify_user = SpotifyUser.objects.get(spotify_id=request.session['user_info']['id'])
@@ -443,10 +372,51 @@ def previous_wrap(request):
             # Retrieve the specific WrappedData ensuring it belongs to the current user
             wrapped = WrappedData.objects.prefetch_related('top_artists', 'top_tracks', 'top_genres').get(id=wrapped_id, user=spotify_user)
 
-            # Prepare detailed data for the specific WrappedData
+            # Fetch latest images from Spotify
             top_artists = wrapped.top_artists.all()
             top_tracks = wrapped.top_tracks.all()
             top_genres = wrapped.top_genres.all()
+
+            # Helper function to search Spotify API
+            def search_spotify(query, type='artist'):
+                search_url = "https://api.spotify.com/v1/search"
+                params = {
+                    'q': query,
+                    'type': type,
+                    'limit': 1
+                }
+                headers = {'Authorization': f'Bearer {access_token}'}
+                response = requests.get(search_url, headers=headers, params=params)
+                if response.status_code == 200:
+                    results = response.json()
+                    items = results.get(f'{type}s', {}).get('items', [])
+                    if items:
+                        return items[0]
+                return None
+
+            # Annotate artists with image URLs
+            annotated_artists = []
+            for artist in top_artists:
+                spotify_artist = search_spotify(artist.name, type='artist')
+                image_url = spotify_artist['images'][0]['url'] if spotify_artist and spotify_artist.get('images') else None
+                annotated_artists.append({
+                    'name': artist.name,
+                    'profile_image_url': image_url
+                })
+
+            # Annotate tracks with image URLs
+            annotated_tracks = []
+            for track in top_tracks:
+                # Optionally, include artist name in search to improve accuracy
+                artist_names = ', '.join([artist.name for artist in track.artists.all()])
+                query = f"{track.name} artist:{artist_names}"
+                spotify_track = search_spotify(query, type='track')
+                image_url = spotify_track['album']['images'][0]['url'] if spotify_track and spotify_track.get('album', {}).get('images') else None
+                annotated_tracks.append({
+                    'name': track.name,
+                    'album_image_url': image_url,
+                    'artists': [artist.name for artist in track.artists.all()]
+                })
 
             # Get time_range_label
             time_range_labels = {
@@ -458,8 +428,8 @@ def previous_wrap(request):
 
             context.update({
                 'wrapped_id': wrapped.id,
-                'top_artists': top_artists,
-                'top_tracks': top_tracks,
+                'top_artists': annotated_artists,
+                'top_tracks': annotated_tracks,
                 'top_genres': top_genres,
                 'listening_personality': wrapped.listening_personality,
                 'personality_description': wrapped.personality_description,
@@ -477,6 +447,7 @@ def previous_wrap(request):
 
     # If no specific wrapped_id is provided, render the list of all wraps
     return render(request, 'wrapped/previous_wrap.html', context)
+
 
 
 # Delete Account View
@@ -541,6 +512,8 @@ from django.views.decorators.http import require_POST
 from django.http import JsonResponse
 import json
 
+# views.py
+
 @spotify_login_required
 @require_POST
 def save_wrapped(request):
@@ -579,10 +552,12 @@ def save_wrapped(request):
 
         # Handle Top Artists
         for artist_data in data.get('top_artists', []):
+            # Optionally, fetch the latest profile_image_url from Spotify
+            # For this example, assume the image URL is sent from the client
             artist, created = Artist.objects.update_or_create(
                 name=artist_data.get('name'),
                 defaults={
-                    'profile_image_url': artist_data.get('profile_image_url'),
+                    'profile_image_url': artist_data.get('profile_image_url') or '',
                 }
             )
             wrapped.top_artists.add(artist)
@@ -593,7 +568,7 @@ def save_wrapped(request):
             track, created = Track.objects.get_or_create(
                 name=track_data.get('name'),
                 defaults={
-                    'album_image_url': track_data.get('album_image_url'),
+                    'album_image_url': track_data.get('album_image_url') or '',
                 }
             )
             # Collect associated artists
@@ -602,22 +577,30 @@ def save_wrapped(request):
                 artist, _ = Artist.objects.update_or_create(
                     name=artist_data.get('name'),
                     defaults={
-                        'profile_image_url': artist_data.get('profile_image_url'),
+                        'profile_image_url': artist_data.get('profile_image_url') or '',
                     }
                 )
                 artist_objects.append(artist)
-            # Use set() to assign the ManyToMany relationship
+            # Assign artists to the track
             track.artists.set(artist_objects)
             wrapped.top_tracks.add(track)
+            logger.debug(f"Added track: {track.name}, created: {created}")
 
         # Save the WrappedData instance
         wrapped.save()
         logger.debug("WrappedData saved successfully.")
 
+        # Return the wrapped_id in the response
+        return JsonResponse({'message': 'Wrapped saved successfully.', 'wrapped_id': wrapped.id}, status=200)
+    except Exception as e:
+        logger.error(f"Error saving Wrapped data: {e}")
+        return JsonResponse({'error': 'Failed to save Wrapped data.'}, status=500)
+
         return JsonResponse({'message': 'Wrapped saved successfully.'}, status=200)
     except Exception as e:
         logger.error(f"Error saving Wrapped data: {e}")
         return JsonResponse({'error': 'Failed to save Wrapped data.'}, status=500)
+
 
 @spotify_login_required
 def profile(request):

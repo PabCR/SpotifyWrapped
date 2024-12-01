@@ -41,16 +41,18 @@
         body, html {
             margin: 0;
             padding: 0;
-            overflow: hidden;
+            overflow-x: hidden;
             font-family: var(--font-primary);
             background-color: var(--bg-primary);
             color: var(--text-primary);
+            height: 100%;
+            width: 100%;
         }
 
         /* Slide Container */
         .slides {
             position: relative;
-            width: 100vw;
+            width: 100%;
             height: 100vh;
         }
 
@@ -66,6 +68,8 @@
             align-items: center;
             padding: 10px 20px;
             z-index: 1000;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            flex-wrap: wrap;
         }
 
         .persistent-header .left-buttons,
@@ -73,6 +77,7 @@
             display: flex;
             align-items: center;
             gap: 15px;
+            flex-wrap: wrap;
         }
 
         .persistent-header button {
@@ -82,6 +87,7 @@
             font-size: 1.5em;
             cursor: pointer;
             transition: color 0.3s;
+            padding: 5px;
         }
 
         .persistent-header button:hover {
@@ -102,7 +108,9 @@
             align-items: center;
             justify-content: center;
             text-align: center;
-            padding: 0 20px;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-y: auto;
         }
 
         .slide.active {
@@ -117,20 +125,20 @@
         }
 
         .slide h1 {
-            font-size: 4em;
+            font-size: 3em;
             margin: 0.2em 0;
             animation: fadeInDown 1s forwards;
         }
 
         .slide h2 {
-            font-size: 2.5em;
+            font-size: 2em;
             margin: 0.2em 0;
             font-weight: 300;
             animation: fadeInUp 1s forwards;
         }
 
         .slide p, .slide ol, .slide button {
-            font-size: 1.2em;
+            font-size: 1em;
             margin: 0.5em 0;
             animation: fadeIn 1.5s forwards;
         }
@@ -141,39 +149,45 @@
         }
 
         #slide6 h1, #slide6 h2, #slide6 p {
-            font-size: 2em;
+            font-size: 1.5em;
             line-height: 1.5;
         }
 
         /* Adjusted styles specifically for slide 5 */
         #slide5 .slide-content {
-            max-width: 80%;
-            overflow-y: auto;
-            padding: 20px;
+            max-width: 100%;
+            padding: 10px;
         }
 
         #slide5 .song-container {
-            flex-direction: column;
+            display: flex;
+            align-items: center;
             margin-bottom: 15px;
+            flex-direction: row;
+            justify-content: center;
         }
 
         #slide5 .song-image {
-            width: 100px;
-            height: 100px;
+            width: 80px;
+            height: 80px;
+            flex-shrink: 0;
         }
 
         #slide5 .song-details {
-            margin-left: 0;
-            margin-top: 10px;
-            text-align: center;
+            margin-left: 15px;
+            text-align: left;
+            flex-grow: 1;
         }
 
         #slide5 .song-title {
             font-size: 1.2em;
+            margin: 0;
         }
 
         #slide5 .song-artist {
             font-size: 1em;
+            margin: 0;
+            color: var(--text-secondary);
         }
 
         /* Progress Bar */
@@ -200,6 +214,7 @@
             justify-content: space-between;
             pointer-events: none;
             z-index: 1000;
+            transform: translateY(-50%);
         }
 
         .controls button {
@@ -209,7 +224,7 @@
             font-size: 2em;
             cursor: pointer;
             pointer-events: all;
-            padding: 10px 20px;
+            padding: 10px 15px;
             transition: background 0.3s;
             border-radius: 50%;
         }
@@ -235,7 +250,7 @@
         }
 
         /* Responsive Text */
-        @media (max-width: 768px) {
+        @media (max-width: 1024px) {
             .slide h1 {
                 font-size: 2.5em;
             }
@@ -245,24 +260,69 @@
             }
 
             .slide p, .slide ol, .slide button {
-                font-size: 1em;
+                font-size: 0.9em;
             }
 
             #slide6 h1, #slide6 h2, #slide6 p {
+                font-size: 1.2em;
+            }
+
+            #slide5 .song-container {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            #slide5 .song-details {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .slide h1 {
+                font-size: 2em;
+            }
+
+            .slide h2 {
                 font-size: 1.5em;
             }
 
-            #slide5 .song-image {
-                width: 80px;
-                height: 80px;
+            .slide p, .slide ol, .slide button {
+                font-size: 0.8em;
             }
 
-            #slide5 .song-title {
+            #slide6 h1, #slide6 h2, #slide6 p {
                 font-size: 1em;
             }
 
-            #slide5 .song-artist {
-                font-size: 0.9em;
+            #slide5 .song-image {
+                width: 60px;
+                height: 60px;
+            }
+
+            #slide5 .song-details {
+                margin-left: 0;
+                margin-top: 5px;
+            }
+
+            .persistent-header {
+                padding: 10px;
+            }
+
+            .persistent-header .left-buttons,
+            .persistent-header .right-buttons {
+                gap: 10px;
+            }
+
+            .controls button {
+                font-size: 1.5em;
+                padding: 8px 12px;
+            }
+
+            /* Ensure slides are scrollable on mobile */
+            .slide {
+                overflow-y: auto;
             }
         }
 
@@ -276,11 +336,11 @@
         }
 
         #slide3 {
-            background-image: url('{{ top_artists.0.images.0.url }}');
+            background-image: url('{{ top_artists.0.profile_image_url }}');
         }
 
         #slide4 {
-            background-image: url('{{ top_tracks.0.album.images.0.url }}');
+            background-image: url('{{ top_tracks.0.album_image_url }}');
         }
 
         #slide5 {
@@ -335,8 +395,8 @@
         /* Spotify Logo Animation */
         .spotify-logo {
             position: absolute;
-            width: 100px;
-            height: 100px;
+            width: 80px;
+            height: 80px;
             top: 20px;
             left: 20px;
             z-index: 2;
@@ -356,7 +416,7 @@
         }
 
         ol li {
-            font-size: 1.5em;
+            font-size: 1.2em;
             margin: 0.5em 0;
             position: relative;
             padding-left: 30px;
@@ -370,7 +430,7 @@
             position: absolute;
             left: 0;
             top: 0;
-            font-size: 1.2em;
+            font-size: 1em;
             background: var(--accent-color);
             color: var(--text-primary);
             width: 25px;
@@ -395,8 +455,8 @@
 
         /* Additional Styles for Artists and Songs */
         .artist-image, .song-image {
-            width: 200px;
-            height: 200px;
+            width: 100px;
+            height: 100px;
             border-radius: 50%;
             object-fit: cover;
             margin: 0 auto 20px;
@@ -408,6 +468,7 @@
         .slide {
             overflow: hidden;
         }
+
     </style>
 </head>
 <body>
@@ -452,9 +513,11 @@
         </div>
 
         <!-- Slide 3: Top Artist -->
-        <div class="slide" id="slide3">
+        <div class="slide" id="slide3" style="background-image: url('{{ top_artists.0.profile_image_url }}'); background-size: cover; background-position: center;">
             <div class="slide-content">
-                <img src="{{ top_artists.0.images.0.url }}" alt="{{ top_artists.0.name }}" class="artist-image">
+                {% if top_artists.0.profile_image_url %}
+                <img src="{{ top_artists.0.profile_image_url }}" alt="{{ top_artists.0.name }}" class="artist-image">
+                {% endif %}
                 <h2>Your Top Artist</h2>
                 <h1>{{ top_artists.0.name }}</h1>
             </div>
@@ -462,9 +525,11 @@
         </div>
 
         <!-- Slide 4: Top Song -->
-        <div class="slide" id="slide4">
+        <div class="slide" id="slide4" style="background-image: url('{{ top_tracks.0.album_image_url }}'); background-size: cover; background-position: center;">
             <div class="slide-content">
-                <img src="{{ top_tracks.0.album.images.0.url }}" alt="{{ top_tracks.0.name }}" class="artist-image">
+                {% if top_tracks.0.album_image_url %}
+                <img src="{{ top_tracks.0.album_image_url }}" alt="{{ top_tracks.0.name }}" class="artist-image">
+                {% endif %}
                 <h2>Your Top Song</h2>
                 <h1>{{ top_tracks.0.name }}</h1>
                 <p>by {{ top_tracks.0.artists.all.0.name }}</p>
@@ -478,7 +543,9 @@
                 <h2>Your Top Songs</h2>
                 {% for track in top_tracks %}
                 <div class="song-container">
-                    <img src="{{ track.album_image_url|default:"path/to/default/image.jpg" }}" alt="{{ track.name }}" class="song-image">
+                    {% if track.album_image_url %}
+                    <img src="{{ track.album_image_url }}" alt="{{ track.name }}" class="song-image">
+                    {% endif %}
                     <div class="song-details">
                         <p class="song-title">{{ track.name }}</p>
                         <p class="song-artist">
@@ -498,7 +565,6 @@
             <div class="slide-content">
                 <h2>Your Listening Personality</h2>
                 <h1>{{ listening_personality }}</h1>
-                <p>{{ personality_description }}</p>
             </div>
             <div class="progress-bar"></div>
         </div>
@@ -507,7 +573,7 @@
         <div class="slide" id="slide7">
             <div class="slide-content">
                 <h2>Fun Fact</h2>
-                <h1>{{ fun_commentary }}</h1>
+                <h1>{{ personality_description }}</h1>
             </div>
             <div class="progress-bar"></div>
         </div>
@@ -533,6 +599,8 @@
     </div>
 
     <script>
+        let savedWrappedId = null; // Variable to store the saved Wrapped's ID
+
         // JavaScript for Slide Transitions
         let currentSlide = 0;
         const slides = document.querySelectorAll('.slide');
@@ -621,16 +689,20 @@
                 ],
                 top_artists: [
                     {% for artist in top_artists %}
-                    { name: "{{ artist.name }}" }{% if not forloop.last %},{% endif %}
+                    { 
+                        name: "{{ artist.name }}",
+                        profile_image_url: "{{ artist.profile_image_url|default:'' }}"
+                    }{% if not forloop.last %},{% endif %}
                     {% endfor %}
                 ],
                 top_tracks: [
                     {% for track in top_tracks %}
                     {
                         name: "{{ track.name }}",
+                        album_image_url: "{{ track.album_image_url|default:'' }}",
                         artists: [
                             {% for artist in track.artists.all %}
-                            { name: "{{ artist.name }}" }{% if not forloop.last %},{% endif %}
+                            { name: "{{ artist.name }}", profile_image_url: "{{ artist.profile_image_url|default:'' }}" }{% if not forloop.last %},{% endif %}
                             {% endfor %}
                         ]
                     }{% if not forloop.last %},{% endif %}
@@ -655,23 +727,124 @@
             })
                 .then((response) => {
                     if (response.ok) {
-                        alert('Your Wrapped has been saved!');
+                        return response.json();
                     } else {
                         return response.json().then((data) => {
-                            alert(data.error || 'Failed to save your Wrapped.');
+                            throw new Error(data.error || 'Failed to save your Wrapped.');
                         });
                     }
                 })
+                .then((data) => {
+                    alert('Your Wrapped has been saved!');
+                    savedWrappedId = data.wrapped_id; // Store the Wrapped ID
+                })
                 .catch((error) => {
                     console.error('Error:', error);
-                    alert('An error occurred while saving your Wrapped.');
+                    alert(error.message || 'An error occurred while saving your Wrapped.');
                 });
         }
 
         // Share Wrapped function
         function shareWrapped() {
-            alert('Sharing functionality is not implemented yet.');
+            if (!savedWrappedId) {
+                alert('Please save your Wrapped first by clicking the 💾 button.');
+                return;
+            }
+
+            // Construct the shareable URL
+            const shareUrl = `${window.location.origin}/wrapped_page/?wrapped_id=${savedWrappedId}`;
+            
+            // Prepare the share text
+            const shareText = `I just checked out my Spotify Wrapped! 🎶
+Top Artist: {{ top_artists.0.name|escapejs }}
+Top Song: {{ top_tracks.0.name|escapejs }}
+Total Minutes Listened: {{ total_minutes|intcomma }} minutes
+Listening Personality: {{ listening_personality|escapejs|default:'' }}
+Time Range: {{ time_range_label|escapejs }}
+#SpotifyWrapped`;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'My Spotify Wrapped 2024',
+                    text: shareText,
+                    url: shareUrl,
+                })
+                .then(() => console.log('Share successful'))
+                .catch((error) => console.log('Share failed', error));
+            } else {
+                // Fallback to sharing via Twitter, Facebook, and LinkedIn
+                const encodedShareText = encodeURIComponent(shareText);
+                const twitterShareUrl = `https://twitter.com/intent/tweet?text=${encodedShareText}&url=${encodeURIComponent(shareUrl)}`;
+                const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodedShareText}`;
+                const linkedInShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
+
+                // Create a popup window for sharing options
+                const shareWindow = window.open('', 'Share Wrapped', 'width=600,height=400');
+                shareWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>Share Your Spotify Wrapped</title>
+                        <style>
+                            body {
+                                font-family: 'Poppins', sans-serif;
+                                text-align: center;
+                                padding: 20px;
+                                background-color: var(--bg-primary);
+                                color: var(--text-primary);
+                            }
+                            button {
+                                background: var(--accent-color);
+                                border: none;
+                                color: var(--text-primary);
+                                padding: 10px 20px;
+                                margin: 10px;
+                                border-radius: 5px;
+                                cursor: pointer;
+                                font-size: 1em;
+                                transition: background 0.3s;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                            }
+                            button:hover {
+                                background: #17a44b;
+                            }
+                            img {
+                                vertical-align: middle;
+                                margin-right: 8px;
+                                width: 20px;
+                                height: 20px;
+                            }
+                            .close-button {
+                                background: #555555;
+                            }
+                            .close-button:hover {
+                                background: #333333;
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>Share Your Spotify Wrapped</h2>
+                        <button onclick="window.open('${twitterShareUrl}', '_blank')">
+                            <img src="{% static 'wrapped/icons/twitter-icon.png' %}" alt="Twitter">
+                            Share on Twitter
+                        </button><br>
+                        <button onclick="window.open('${facebookShareUrl}', '_blank')">
+                            <img src="{% static 'wrapped/icons/facebook-icon.png' %}" alt="Facebook">
+                            Share on Facebook
+                        </button><br>
+                        <button onclick="window.open('${linkedInShareUrl}', '_blank')">
+                            <img src="{% static 'wrapped/icons/linkedin-icon.png' %}" alt="LinkedIn">
+                            Share on LinkedIn
+                        </button><br>
+                        <button class="close-button" onclick="window.close()">Close</button>
+                    </body>
+                    </html>
+                `);
+                shareWindow.document.close();
+            }
         }
+
     </script>
 </body>
 </html>

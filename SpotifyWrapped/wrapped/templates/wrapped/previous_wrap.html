@@ -2,21 +2,259 @@
 <html lang="en">
 <head>
     {% load static %}
+    {% load humanize %}
     <meta charset="UTF-8">
     <title>Your Previous Wrapped</title>
+    <style>
+        /* Base styles (dark mode by default) */
+        :root {
+            --bg-primary: #0D0D0D;
+            --bg-secondary: #1A1A1A;
+            --text-primary: #FFFFFF;
+            --text-secondary: #B3B3B3;
+            --accent-color: #1DB954;
+            --font-primary: 'Poppins', sans-serif;
+        }
+
+        /* Light mode styles */
+        :root.light-mode {
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F4F4F4;
+            --text-primary: #0D0D0D;
+            --text-secondary: #666666;
+            --accent-color: #1DB954;
+        }
+
+        /* Christmas theme styles */
+        :root.christmas-mode {
+            --bg-primary: #FFF5F5;
+            --bg-secondary: #FFE3E3;
+            --text-primary: #0D0D0D;
+            --text-secondary: #800000;
+            --accent-color: #B22222;
+        }
+
+        /* Global Styles */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap');
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-primary);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Persistent Header */
+        .persistent-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: var(--bg-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            z-index: 1000;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .persistent-header .left-buttons,
+        .persistent-header .right-buttons {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .persistent-header button {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .persistent-header button:hover {
+            color: var(--accent-color);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-top: 70px; /* Adjusted for header height */
+            padding: 20px;
+            flex: 1;
+        }
+
+        /* Wrapped List Styles */
+        .wrapped-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .wrapped-card {
+            background-color: var(--bg-secondary);
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 20px;
+            position: relative;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .wrapped-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        .wrapped-card h3 {
+            margin-top: 0;
+            font-size: 1.5em;
+            color: var(--accent-color);
+        }
+
+        .wrapped-card p {
+            margin: 5px 0;
+            color: var(--text-secondary);
+        }
+
+        .wrapped-card .actions {
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .wrapped-card .actions a,
+        .wrapped-card .actions form button {
+            text-decoration: none;
+            background: var(--accent-color);
+            color: var(--text-primary);
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-size: 0.9em;
+        }
+
+        .wrapped-card .actions a:hover,
+        .wrapped-card .actions form button:hover {
+            background: #17a44b;
+        }
+
+        /* Delete Button Form */
+        .delete-form {
+            display: inline;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .persistent-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .wrapped-list {
+                grid-template-columns: 1fr;
+            }
+
+            .wrapped-card {
+                padding: 15px;
+            }
+
+            .wrapped-card h3 {
+                font-size: 1.3em;
+            }
+
+            .wrapped-card p {
+                font-size: 1em;
+            }
+
+            .wrapped-card .actions a,
+            .wrapped-card .actions form button {
+                font-size: 0.8em;
+                padding: 6px 10px;
+            }
+        }
+    </style>
 </head>
 <body>
-    {% block content %}
-    <h1>Previous Wrapped</h1>
-    <ul>
-        {% for wrapped in wrapped_data_list %}
-        <li>
-            <h3>Wrapped for {{ wrapped.created_at|date:"F j, Y" }}</h3>
-            <p>Time Range: {{ wrapped.time_range }}</p>
-            <a href="{% url 'previous_wrap' %}?wrapped_id={{ wrapped.id }}">Replay this Wrapped</a>
-        </li>
-        {% endfor %}
-    </ul>
-    {% endblock %}
+    <div class="persistent-header">
+        <div class="left-buttons">
+            <button class="return-home" onclick="location.href='{% url 'home' %}'" title="Return to Home">🏠</button>
+            <button class="save-wrapped" onclick="saveWrapped()" title="Save Wrapped">💾</button>
+        </div>
+        <div class="right-buttons">
+            <button onclick="toggleTheme('dark')" title="Dark Mode">🌙</button>
+            <button onclick="toggleTheme('light')" title="Light Mode">☀️</button>
+            <button onclick="toggleTheme('christmas')" title="Christmas Mode">🎄</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <h1>Your Previous Wrapped</h1>
+        {% if wrapped_data_list %}
+            <div class="wrapped-list">
+                {% for wrapped in wrapped_data_list %}
+                <div class="wrapped-card">
+                    <h3>Wrapped for {{ wrapped.created_at|date:"F j, Y" }}</h3>
+                    <p><strong>Time Range:</strong> {{ wrapped.time_range|title }}</p>
+                    <p><strong>Total Minutes Listened:</strong> {{ wrapped.total_minutes|intcomma }} minutes</p>
+                    <div class="actions">
+                        <a href="{% url 'previous_wrap' %}?wrapped_id={{ wrapped.id }}">Replay Wrapped</a>
+                        <form action="{% url 'delete_wrapped' wrapped.id %}" method="POST" class="delete-form" onsubmit="return confirm('Are you sure you want to delete this Wrapped?');">
+                            {% csrf_token %}
+                            <button type="submit">Delete</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>You have no previous Wrapped data.</p>
+        {% endif %}
+    </div>
+
+    <script>
+        // JavaScript for Theme Toggle and Other Functionalities
+        // Assuming similar functions are already defined in other templates
+        function toggleTheme(theme) {
+            // Remove all theme-related classes
+            document.documentElement.classList.remove('light-mode', 'christmas-mode');
+
+            // Apply the selected theme
+            if (theme === 'light') {
+                document.documentElement.classList.add('light-mode');
+            } else if (theme === 'christmas') {
+                document.documentElement.classList.add('christmas-mode');
+            }
+
+            // Save the selected theme in localStorage
+            localStorage.setItem('theme', theme);
+        }
+
+        // Apply saved theme preference on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'dark'; // Default to dark
+            if (savedTheme === 'dark') {
+                // No class needed for dark theme
+            } else if (savedTheme === 'light') {
+                document.documentElement.classList.add('light-mode');
+            } else if (savedTheme === 'christmas') {
+                document.documentElement.classList.add('christmas-mode');
+            }
+        });
+
+        // Save Wrapped function (if needed on this page)
+        function saveWrapped() {
+            // Implementation similar to other pages
+            alert('Save Wrapped functionality is available on the Home page.');
+        }
+    </script>
 </body>
 </html>
