@@ -2,23 +2,367 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    {% load static %}
+    {% load humanize %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Your Profile</title>
+    <style>
+        /* Base styles (dark mode by default) */
+        :root {
+            --bg-primary: #121212;
+            --bg-secondary: #181818;
+            --text-primary: #ffffff;
+            --text-secondary: #b3b3b3;
+            --accent-color: #1DB954;
+        }
+
+        /* Light mode styles */
+        :root.light-mode {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f4f4f4;
+            --text-primary: #121212;
+            --text-secondary: #666666;
+            --accent-color: #1DB954;
+        }
+
+        /* Christmas theme styles */
+        :root.christmas-mode {
+            --bg-primary: #fffbf2;
+            --bg-secondary: #f8e7e0;
+            --text-primary: #064420;
+            --text-secondary: #800000;
+            --accent-color: #b22222;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        /* Header Styles */
+        header {
+            background-color: var(--bg-secondary);
+            padding: 15px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.5em;
+        }
+
+        .back-button {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 1.5em;
+        }
+
+        .theme-icons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .theme-icons button {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5em;
+            cursor: pointer;
+        }
+
+        /* Main Content */
+        main {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .profile-info {
+            text-align: center;
+        }
+
+        .profile-info img {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 20px;
+            border: 5px solid var(--accent-color);
+        }
+
+        .profile-info h2 {
+            margin-top: 0;
+            font-size: 2em;
+        }
+
+        .profile-details {
+            text-align: left;
+            margin: 20px 0;
+        }
+
+        .profile-details p {
+            margin: 5px 0;
+            font-size: 1.2em;
+        }
+
+        /* Wrapped Data Section */
+        .wrapped-data {
+            margin-top: 40px;
+        }
+
+        .wrapped-entry {
+            background-color: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .wrapped-title {
+            cursor: pointer;
+            color: var(--accent-color);
+            transition: color 0.3s ease;
+        }
     
+        .wrapped-title:hover {
+            color: var(--text-secondary);
+        }
+    
+        .wrapped-details {
+            margin-top: 10px;
+            background-color: var(--bg-secondary);
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .wrapped-entry h3 {
+            margin-top: 0;
+        }
+
+        .wrapped-entry p {
+            margin: 10px 0;
+        }
+
+        .wrapped-entry ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .wrapped-entry ul li {
+            margin: 5px 0;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .profile-info h2 {
+                font-size: 1.5em;
+            }
+
+            .profile-details p {
+                font-size: 1em;
+            }
+        }
+        .wrapped-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+    
+        .wrapped-card {
+            background-color: var(--bg-secondary);
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+    
+        .wrapped-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+    
+        .wrapped-summary {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+        }
+    
+        .thumbnail img {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+    
+        .summary-text {
+            margin-left: 15px;
+        }
+    
+        .summary-text h3 {
+            margin: 0;
+            font-size: 1.2em;
+            color: var(--text-primary);
+        }
+    
+        .summary-text p {
+            margin: 5px 0;
+            font-size: 0.9em;
+            color: var(--text-secondary);
+        }
+    
+        .wrapped-details {
+            padding: 15px;
+            display: none;
+            border-top: 1px solid var(--text-secondary);
+        }
+    
+        .wrapped-details p,
+        .wrapped-details ul {
+            font-size: 0.9em;
+            color: var(--text-primary);
+        }
+    
+        .wrapped-details ul {
+            list-style-type: none;
+            padding: 0;
+        }
+    
+        .wrapped-details ul li {
+            margin: 5px 0;
+    </style>
 </head>
 <body>
+
+    <!-- Header -->
     <header>
+        <a href="{% url 'home' %}" class="back-button" title="Back to Home">🏠</a>
         <h1>Your Profile</h1>
-        <a href="{% url 'home' %}" class="back-button">Back to Home</a>
+        <div class="theme-icons">
+            <button onclick="toggleTheme('dark')" title="Dark Mode">🌙</button>
+            <button onclick="toggleTheme('light')" title="Light Mode">☀️</button>
+            <button onclick="toggleTheme('christmas')" title="Christmas Mode">🎄</button>
+        </div>
     </header>
 
+    <!-- Main Content -->
     <main>
+        <!-- Profile Information -->
         <section class="profile-info">
-            <h2>Username</h2>
-            <p>{{ user_data.username }}</p>
-            <!-- Add any other user information you want to display -->
+            {% if user_data.profile_image_url %}
+                <img src="{{ user_data.profile_image_url }}" alt="{{ user_data.display_name }}">
+            {% else %}
+                <img src="{% static 'images/default_profile.png' %}" alt="Default Profile Image">
+            {% endif %}
+            <h2>{{ user_data.display_name|default:user_data.spotify_id }}</h2>
         </section>
+
+        <!-- Profile Details -->
+        <section class="profile-details">
+            <p><strong>Email:</strong> {{ user_data.email|default:"Not provided" }}</p>
+            <p><strong>Country:</strong> {{ user_data.country|default:"Not specified" }}</p>
+            <p><strong>Followers:</strong> {{ user_data.followers|intcomma }}</p>
+        </section>
+
+        <section class="wrapped-data">
+            <h2>Your Saved Wrapped</h2>
+            {% if wrapped_data_list %}
+                <div class="wrapped-grid">
+                    {% for wrapped in wrapped_data_list %}
+                        <div class="wrapped-card" onclick="toggleDetails('details-{{ wrapped.id }}')">
+                            <!-- Summary View -->
+                            <div class="wrapped-summary">
+                                <div class="thumbnail">
+                                    {% if wrapped.top_tracks.all|length > 0 %}
+                                        <img src="{{ wrapped.top_tracks.all.0.artist.tracks.first.album_image_url }}" 
+                                             alt="{{ wrapped.top_tracks.all.0.name }}" />
+                                    {% else %}
+                                        <img src="{% static 'images/default_album.png' %}" alt="Default Thumbnail" />
+                                    {% endif %}
+                                </div>
+                                <div class="summary-text">
+                                    <h3>{{ wrapped.created_at|date:"Y-m-d" }}</h3>
+                                    <p><strong>Time Range:</strong> {{ wrapped.time_range|capfirst }}</p>
+                                    <p><strong>Personality:</strong> {{ wrapped.listening_personality }}</p>
+                                </div>
+                            </div>
+        
+                            <!-- Expanded Details -->
+                            <div id="details-{{ wrapped.id }}" class="wrapped-details" style="display: none;">
+                                <p><strong>Total Minutes Listened:</strong> {{ wrapped.total_minutes|intcomma }}</p>
+                                <p><strong>Description:</strong> {{ wrapped.personality_description }}</p>
+                                <p><strong>Top Genres:</strong></p>
+                                <ul>
+                                    {% for genre in wrapped.top_genres.all %}
+                                        <li>{{ genre.name }}</li>
+                                    {% endfor %}
+                                </ul>
+                                <p><strong>Top Artists:</strong></p>
+                                <ul>
+                                    {% for artist in wrapped.top_artists.all %}
+                                        <li>{{ artist.name }}</li>
+                                    {% endfor %}
+                                </ul>
+                                <p><strong>Top Tracks:</strong></p>
+                                <ul>
+                                    {% for track in wrapped.top_tracks.all %}
+                                        <li>{{ track.name }} by {{ track.artist.name }}</li>
+                                    {% endfor %}
+                                </ul>
+                                <!-- Delete Button -->
+                                <form method="post" action="{% url 'delete_wrapped' wrapped.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="delete-button">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>You have no saved Wrapped data.</p>
+            {% endif %}
+        </section>
+        
+        
     </main>
+
+    <!-- Theme Toggle Script -->
+    <script>
+        function toggleTheme(theme) {
+            // Remove all theme-related classes
+            document.documentElement.classList.remove('light-mode', 'christmas-mode');
+
+            // Apply the selected theme
+            if (theme === 'light') {
+                document.documentElement.classList.add('light-mode');
+            } else if (theme === 'christmas') {
+                document.documentElement.classList.add('christmas-mode');
+            }
+
+            // Save the selected theme in localStorage
+            localStorage.setItem('theme', theme);
+        }
+
+        // Apply saved theme preference on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'dark'; // Default to dark
+            if (savedTheme === 'dark') {
+                // No class needed for dark theme
+            } else if (savedTheme === 'light') {
+                document.documentElement.classList.add('light-mode');
+            } else if (savedTheme === 'christmas') {
+                document.documentElement.classList.add('christmas-mode');
+            }
+        });
+        function toggleDetails(id) {
+            const details = document.getElementById(id);
+            details.style.display = details.style.display === "block" ? "none" : "block";
+        }
+    </script>
+
 </body>
 </html>

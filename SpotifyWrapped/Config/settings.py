@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'SpotifyWrapped.wrapped',
+    'SpotifyWrapped.Config',
     'django.contrib.humanize',
 ]
 
@@ -134,4 +135,3 @@ SPOTIFY_CLIENT_SECRET = os.getenv('SPOTIFY_CLIENT_SECRET')
 SPOTIFY_REDIRECT_URI = os.getenv('SPOTIFY_REDIRECT_URI')
 OPENAI_API_KEY = os.getenv("OPEN_AI_KEY")
 TOGETHER_API_KEY = os.getenv("TOGETHER_API_KEY")
-print(SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REDIRECT_URI, OPENAI_API_KEY, TOGETHER_API_KEY)
