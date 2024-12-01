@@ -32,5 +32,6 @@ urlpatterns = [
     path('profile/', views.profile, name='profile'),
     path('wrapped_page/', views.wrapped_page, name='wrapped_page'),
     path('save-wrapped/', views.save_wrapped, name='save_wrapped'),
+    path('previous_wrap/', views.previous_wrap, name='previous_wrap'),
     path('delete_wrapped/<int:wrapped_id>/', views.delete_wrapped, name='delete_wrapped'),
 ]

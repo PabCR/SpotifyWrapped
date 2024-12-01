@@ -467,7 +467,7 @@
                 <img src="{{ top_tracks.0.album.images.0.url }}" alt="{{ top_tracks.0.name }}" class="artist-image">
                 <h2>Your Top Song</h2>
                 <h1>{{ top_tracks.0.name }}</h1>
-                <p>by {{ top_tracks.0.artists.0.name }}</p>
+                <p>by {{ top_tracks.0.artists.all.0.name }}</p>
             </div>
             <div class="progress-bar"></div>
         </div>
@@ -478,10 +478,14 @@
                 <h2>Your Top Songs</h2>
                 {% for track in top_tracks %}
                 <div class="song-container">
-                    <img src="{{ track.album.images.0.url }}" alt="{{ track.name }}" class="song-image">
+                    <img src="{{ track.album_image_url|default:"path/to/default/image.jpg" }}" alt="{{ track.name }}" class="song-image">
                     <div class="song-details">
                         <p class="song-title">{{ track.name }}</p>
-                        <p class="song-artist">{{ track.artists.0.name }}</p>
+                        <p class="song-artist">
+                            {% for artist in track.artists.all %}
+                                {{ artist.name }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        </p>
                     </div>
                 </div>
                 {% endfor %}
@@ -625,7 +629,7 @@
                     {
                         name: "{{ track.name }}",
                         artists: [
-                            {% for artist in track.artists %}
+                            {% for artist in track.artists.all %}
                             { name: "{{ artist.name }}" }{% if not forloop.last %},{% endif %}
                             {% endfor %}
                         ]

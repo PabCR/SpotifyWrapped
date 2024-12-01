@@ -22,17 +22,19 @@ class Genre(models.Model):
 
 class Artist(models.Model):
     name = models.CharField(max_length=255, unique=True)
+    profile_image_url = models.URLField(null=True, blank=True)  # Save artist's profile image
 
     def __str__(self):
         return self.name
 
 class Track(models.Model):
     name = models.CharField(max_length=255)
-    artist = models.ForeignKey(Artist, on_delete=models.CASCADE, related_name='tracks')
-    album_image_url = models.URLField(null=True, blank=True)  # Add this field
+    artists = models.ManyToManyField(Artist)  # Define ManyToMany relationship
+    album_image_url = models.URLField(null=True, blank=True)
+
 
     def __str__(self):
-        return f"{self.name} by {self.artist.name}"
+        return f"{self.name} by {', '.join(artist.name for artist in self.artists.all())}"
 
 class WrappedData(models.Model):
     user = models.ForeignKey(SpotifyUser, on_delete=models.CASCADE, related_name='wrapped_data')

@@ -6,19 +6,17 @@
     <title>Your Previous Wrapped</title>
 </head>
 <body>
-    <h1>Your Previous Wrapped</h1>
-    {% if wrapped_data_list %}
-        <ul>
-            {% for wrapped in wrapped_data_list %}
-                <li>
-                    <h2>Wrapped on {{ wrapped.created_at|date:"Y-m-d" }} ({{ wrapped.time_range }})</h2>
-                    <p>Total Minutes Listened: {{ wrapped.total_minutes }}</p>
-                    <!-- Display other data as needed -->
-                </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p>You have no saved Wrapped data.</p>
-    {% endif %}
+    {% block content %}
+    <h1>Previous Wrapped</h1>
+    <ul>
+        {% for wrapped in wrapped_data_list %}
+        <li>
+            <h3>Wrapped for {{ wrapped.created_at|date:"F j, Y" }}</h3>
+            <p>Time Range: {{ wrapped.time_range }}</p>
+            <a href="{% url 'previous_wrap' %}?wrapped_id={{ wrapped.id }}">Replay this Wrapped</a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% endblock %}
 </body>
 </html>
