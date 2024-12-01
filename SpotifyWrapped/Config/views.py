@@ -411,7 +411,7 @@ def wrapped_page(request):
         'top_tracks': top_tracks,
         'top_genres': top_genres,
         'listening_personality': insight1,  # Use the API output for insights
-        'personality_description': insight2,  # Use the API output for personality
+        'fun_commentary': insight2,  # Use the API output for personality
         'time_range': time_range,
         'length': length,
         'total_minutes': total_minutes,
