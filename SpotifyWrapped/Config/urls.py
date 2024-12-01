@@ -28,6 +28,7 @@ urlpatterns = [
     path('', views.home, name='home'),  # Set home page as default
     path('login/', views.login_view, name='login'),
     path('callback/', views.callback_view, name='callback'),
+    path('previous_wrap/', views.previous_wrap, name='previous_wrap'),
     path('logout/', views.logout_view, name='logout'),
     path('profile/', views.profile, name='profile'),
     path('wrapped_page/', views.wrapped_page, name='wrapped_page'),

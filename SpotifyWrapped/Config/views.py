@@ -1,9 +1,11 @@
-from django.shortcuts import render, redirect
+# wrapped_app/views.py
+
+from django.shortcuts import render, redirect, get_object_or_404
 from django.core.mail import send_mail
 from .forms import FeedbackForm
 from django.conf import settings
 from django.contrib import messages
-from django.utils import timezone  # Add this line
+from django.utils import timezone
 from functools import wraps
 import requests
 import base64
@@ -12,7 +14,10 @@ import json
 import urllib.parse
 from together import Together
 from collections import Counter
-from .models import SpotifyUser, WrappedData, Genre, Artist, Track
+from .models import (
+    SpotifyUser, WrappedData, Genre, Artist, Track, WrappedArtist, WrappedTrack
+)
+
 
 
 logger = logging.getLogger(__name__)
@@ -262,82 +267,119 @@ from django.http import JsonResponse
 @spotify_login_required
 def wrapped_page(request):
     access_token = request.session.get('access_token')
+    wrapped_id = request.GET.get('wrapped_id', None)
+
+    headers = {'Authorization': f'Bearer {access_token}'}
     time_range = request.GET.get('time_range', 'medium_term')
-    length = request.GET.get('length', 10)
+    length = int(request.GET.get('length', 10))
 
-    try:
-        length = int(length)
-    except ValueError:
-        length = 10  # Default value if invalid input
-
-    headers = {
-        'Authorization': f'Bearer {access_token}',
-    }
+    if wrapped_id:
+        # Handle saved Wrapped case
+        spotify_user = SpotifyUser.objects.get(spotify_id=request.session['user_info']['id'])
+        wrapped = get_object_or_404(WrappedData, id=wrapped_id, user=spotify_user)
+        top_artists = [wa.artist for wa in wrapped.wrappedartist_set.all()]
+        top_tracks = [wt.track for wt in wrapped.wrappedtrack_set.all()]
+        context = {
+            'top_artists': top_artists,
+            'top_tracks': top_tracks,
+            'top_genres': wrapped.top_genres.all(),
+            'listening_personality': wrapped.listening_personality,
+            'personality_description': wrapped.personality_description,
+            'total_minutes': wrapped.total_minutes,
+            'wrapped_id': wrapped_id,
+            'user_info': request.session.get('user_info'),
+        }
+        return render(request, 'wrapped/wrapped_page.html', context)
 
     try:
         # Fetch top artists
         top_artists_url = "https://api.spotify.com/v1/me/top/artists"
-        top_artists_response = requests.get(
-            top_artists_url,
-            headers=headers,
-            params={'time_range': time_range, 'limit': length}
-        )
+        top_artists_response = requests.get(top_artists_url, headers=headers, params={'limit': length, 'time_range': time_range})
         top_artists_response.raise_for_status()
-        top_artists = top_artists_response.json().get('items', [])
+        top_artists_data = top_artists_response.json().get('items', [])
 
         # Fetch top tracks
         top_tracks_url = "https://api.spotify.com/v1/me/top/tracks"
-        top_tracks_response = requests.get(
-            top_tracks_url,
-            headers=headers,
-            params={'time_range': time_range, 'limit': length}
-        )
+        top_tracks_response = requests.get(top_tracks_url, headers=headers, params={'limit': length, 'time_range': time_range})
         top_tracks_response.raise_for_status()
-        top_tracks = top_tracks_response.json().get('items', [])
+        top_tracks_data = top_tracks_response.json().get('items', [])
 
-        # Prepare genres
-        genres = []
-        for artist in top_artists:
-            genres.extend(artist.get('genres', []))
-        genre_counts = Counter(genres)
-        top_genres = [{'name': genre} for genre, count in genre_counts.most_common(5)]
+        # Prepare top artists and tracks data
+        top_artists = [
+            {
+                'name': artist.get('name'),
+                'spotify_id': artist.get('id'),
+                'profile_image_url': artist['images'][0]['url'] if artist.get('images') else None
+            }
+            for artist in top_artists_data
+        ]
 
-        # Generate responses from Together API for insights
-        prompt1 = f"The is the users context {top_artists, top_tracks,}. Write a a sentence on what the user's top artists says about their music taste (ex/ how the user acts/thinks/anddresses)?"
-        insight1 = call_together_api(prompt1)
+        top_tracks = [
+            {
+                'name': track.get('name'),
+                'spotify_id': track.get('id'),
+                'album_image_url': track['album']['images'][0]['url'] if track['album'].get('images') else None,
+                'artists': [{'name': artist.get('name')} for artist in track.get('artists', [])]
+            }
+            for track in top_tracks_data
+        ]
 
-        prompt2 = f"The user's top tracks are {', '.join([track['name'] for track in top_tracks[:5]])}. Provide a fun comment on these."
-        insight2 = call_together_api(prompt2)
+        # Calculate genres
+        genres = [genre for artist in top_artists_data for genre in artist.get('genres', [])]
+        top_genres = Counter(genres).most_common(5)
 
+        # Listening personality placeholder
+        listening_personality = "Adventurer"
+        personality_description = "You love discovering new music."
+
+        # Save data into WrappedData model
+        spotify_user, _ = SpotifyUser.objects.get_or_create(spotify_id=request.session['user_info']['id'])
+        wrapped = WrappedData.objects.create(user=spotify_user, time_range=time_range, length=length)
+
+        # Save top artists, tracks, and genres in DB
+        for index, artist_data in enumerate(top_artists):
+            artist, _ = Artist.objects.get_or_create(spotify_id=artist_data['spotify_id'], defaults=artist_data)
+            WrappedArtist.objects.create(wrapped=wrapped, artist=artist, order=index)
+
+        for index, track_data in enumerate(top_tracks):
+            track, _ = Track.objects.get_or_create(spotify_id=track_data['spotify_id'], defaults=track_data)
+            WrappedTrack.objects.create(wrapped=wrapped, track=track, order=index)
+
+        wrapped.top_genres.set([Genre.objects.get_or_create(name=genre[0])[0] for genre in top_genres])
+
+        context = {
+            'top_artists': top_artists,
+            'top_tracks': top_tracks,
+            'top_genres': top_genres,
+            'listening_personality': listening_personality,
+            'personality_description': personality_description,
+            'total_minutes': sum(track.get('duration_ms', 0) for track in top_tracks_data) // 60000,
+            'user_info': request.session.get('user_info'),
+        }
+        return render(request, 'wrapped/wrapped_page.html', context)
     except requests.RequestException as e:
-        messages.error(request, "Failed to fetch your Spotify Wrapped data.")
+        logger.error(f"Error fetching data: {e}")
+        messages.error(request, "Unable to fetch Spotify data.")
         return redirect('home')
 
-    total_minutes = sum(track['duration_ms'] for track in top_tracks) // (1000 * 60)
 
-    context = {
-        'top_artists': top_artists,
-        'top_tracks': top_tracks,
-        'top_genres': top_genres,
-        'listening_personality': insight1,  # Use the API output for insights
-        'personality_description': insight2,  # Use the API output for personality
-        'time_range': time_range,
-        'length': length,
-        'total_minutes': total_minutes,
-    }
-
-    return render(request, 'wrapped/wrapped_page.html', context)
-
+@spotify_login_required
 @spotify_login_required
 def previous_wrap(request):
     spotify_user = SpotifyUser.objects.get(spotify_id=request.session['user_info']['id'])
-    wrapped_data_list = spotify_user.wrapped_data.all().order_by('-created_at')
+    wrapped_data_list = (
+        spotify_user.wrapped_data.prefetch_related(
+            'top_artists', 'top_tracks', 'top_genres'
+        )
+        .order_by('-created_at')
+    )
 
     context = {
         'wrapped_data_list': wrapped_data_list,
     }
 
     return render(request, 'wrapped/previous_wrap.html', context)
+
 
 # Delete Account View
 @spotify_login_required

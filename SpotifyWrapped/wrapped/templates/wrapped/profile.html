@@ -277,11 +277,10 @@
                             <!-- Summary View -->
                             <div class="wrapped-summary">
                                 <div class="thumbnail">
-                                    {% if wrapped.top_tracks.all|length > 0 %}
-                                        <img src="{{ wrapped.top_tracks.all.0.artist.tracks.first.album_image_url }}" 
-                                             alt="{{ wrapped.top_tracks.all.0.name }}" />
+                                    {% if wrapped.top_tracks.first.album_image_url %}
+                                        <img src="{{ wrapped.top_tracks.first.album_image_url }}" alt="{{ wrapped.top_tracks.first.name }}" />
                                     {% else %}
-                                        <img src="{% static 'images/default_album.png' %}" alt="Default Thumbnail" />
+                                        <!-- No image displayed -->
                                     {% endif %}
                                 </div>
                                 <div class="summary-text">
