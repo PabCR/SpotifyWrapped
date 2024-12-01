@@ -47,37 +47,38 @@
 
         /* Header Styles */
         header {
-            background-color: var(--accent-color);
-            padding: 15px;
-            position: relative;
-        }
+    background-color: var(--accent-color);
+    padding: 15px;
+    position: relative;
+}
 
-        .header-content {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
+.header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1200px;
+    margin: 0 auto;
+}
 
-        .theme-icons {
-            display: flex;
-            gap: 10px;
-        }
+.theme-icons {
+    display: flex;
+    gap: 10px;
+}
 
-        header h1 {
-            flex-grow: 1;
-            text-align: center;
-            margin: 0;
-            font-size: 1.5em;
-        }
+header h1 {
+    flex-grow: 1;
+    text-align: center;
+    margin: 0;
+    font-size: 1.5em;
+}
 
-        .settings-button {
-            background: none;
-            border: none;
-            font-size: 1.5em;
-            cursor: pointer;
-        }
+.settings-button {
+    background: none;
+    border: none;
+    font-size: 1.5em;
+    cursor: pointer;
+    margin-left: auto; 
+}
 
         /* Main Content */
         main {
@@ -243,32 +244,85 @@
         }
 
         /* Responsive Adjustments */
-        @media (max-width: 768px) {
-            .header-content {
-                flex-direction: column;
-            }
+    /* Side-by-side Sections */
+        .side-by-side {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+        }
 
-            .header-content h1 {
-                margin: 10px 0;
-            }
+        .list-section {
+            flex: 1;
+            min-width: 280px;
+            max-width: 600px;
+            background-color: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
 
-            .side-by-side {
-                flex-direction: column;
-                align-items: center;
-            }
+        .list-section-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
 
-            .list-section {
-                width: 100%;
-            }
+        .list-item {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+            text-align: left;
+        }
 
-            .list-section-items {
-                flex-direction: column;
-                align-items: center;
-            }
+        .list-item img {
+            width: 60px;
+            height: 60px;
+            border-radius: 5px;
+            margin-right: 15px;
+        }
 
-            .list-item {
-                width: 100%;
-            }
+        .list-item div h4 {
+            margin: 0;
+            font-size: 1em;
+        }
+
+        .list-item div p {
+            margin: 5px 0 0;
+            color: var(--text-secondary);
+            font-size: 0.9em;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--accent-color);
+            padding: 15px;
+            text-align: center;
+            color: var(--text-primary);
+        }
+
+        footer a {
+            color: var(--text-primary);
+            text-decoration: none;
+            margin: 0 10px;
+        }
+
+/* Responsive Adjustments */
+@@media (max-width: 768px) {
+    .side-by-side {
+        flex-direction: column; /* Stacks sections vertically on smaller screens */
+        align-items: center;
+    }
+
+    .list-section {
+        width: 90%; /* Occupies most of the screen width on smaller devices */
+    }
+
+    .list-item {
+        width: 100%; /* Ensures full width for mobile view */            }
         }
 
     </style>
@@ -293,6 +347,7 @@
         </div>
     </div>
 </header>
+
 
 <main>
     <!-- Hero Section -->
@@ -325,8 +380,8 @@
         </form>
     </section>
 
-    <!-- Top Artists and Tracks -->
-    <section class="side-by-side">
+   <section class="center-container">
+    <div class="side-by-side">
         <!-- Top Artists -->
         <div class="list-section">
             <h2>Top Artists</h2>
@@ -358,8 +413,9 @@
                 {% endfor %}
             </div>
         </div>
-    </section>
-</main>
+    </div>
+</section>
+
 
 <!-- Footer -->
 <footer>
