@@ -313,6 +313,7 @@
                                         <li>{{ track.name }} by {{ track.artist.name }}</li>
                                     {% endfor %}
                                 </ul>
+                                <a href="{% url 'previous_wrap' %}">View Previous Wrapped</a>
                                 <!-- Delete Button -->
                                 <form method="post" action="{% url 'delete_wrapped' wrapped.id %}">
                                     {% csrf_token %}

@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'SpotifyWrapped.wrapped',
     'SpotifyWrapped.Config',
     'django.contrib.humanize',
+    'django_extensions',
 ]
 
 MIDDLEWARE = [
