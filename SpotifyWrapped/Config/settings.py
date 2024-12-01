@@ -16,7 +16,6 @@ from dotenv import load_dotenv
 from decouple import config
 
 
-
 load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.

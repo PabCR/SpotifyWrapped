@@ -203,7 +203,7 @@ def home(request):
         genre_summary = ", ".join(flattened_genres[:5])  # Limit to 5 genres for brevity
 
         # Generate AI description based on user's music preferences
-        prompt = f"Describe the personality, thinking style, and clothing preferences of someone who listens to music genres like {genre_summary}. Make sure to space each topic out so it is easy to read."
+        prompt = f"Describe the personality, thinking style, and clothing preferences of someone who listens to music genres like {genre_summary}. Separate them into separate paragraphs."
         personality_description = openai_api_call(prompt)
 
     except requests.RequestException:
@@ -247,3 +247,4 @@ def contact(request):
     Display the Contact Us page.
     """
     return render(request, 'wrapped/contact.html')
+

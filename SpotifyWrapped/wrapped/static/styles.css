@@ -1,0 +1,41 @@
+.personality {
+    padding: 50px 20px;
+    background-color: #181818;
+    text-align: center;
+}
+
+.personality-content h2 {
+    margin-bottom: 20px;
+    font-size: 2em;
+    color: #1DB954;
+}
+
+.personality-description {
+    max-height: 200px; /* Set a fixed height for scrolling */
+    overflow-y: auto; /* Enable vertical scrolling */
+    padding: 15px;
+    background-color: #121212;
+    border: 1px solid #1DB954;
+    border-radius: 10px;
+    color: #b3b3b3;
+    font-size: 1em;
+    line-height: 1.5;
+}
+
+/* Customize scrollbar for modern browsers */
+.personality-description::-webkit-scrollbar {
+    width: 8px;
+}
+
+.personality-description::-webkit-scrollbar-thumb {
+    background-color: #1DB954;
+    border-radius: 10px;
+}
+
+.personality-description::-webkit-scrollbar-thumb:hover {
+    background-color: #17a249;
+}
+
+.personality-description::-webkit-scrollbar-track {
+    background-color: #121212;
+}
