@@ -45,6 +45,7 @@ class WrappedData(models.Model):
     time_range = models.CharField(max_length=50)
     length = models.IntegerField(default=10)  # Number of top items
     created_at = models.DateTimeField(default=timezone.now)
+    album_image_url = models.URLField(default='black.png')
 
     def __str__(self):
         return f"Wrapped Data {self.id} for {self.user.display_name or self.user.spotify_id} on {self.created_at.date()}"

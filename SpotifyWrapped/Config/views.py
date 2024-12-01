@@ -10,6 +10,7 @@ import base64
 import logging
 import json
 import urllib.parse
+from together import Together
 from collections import Counter
 from .models import SpotifyUser, WrappedData, Genre, Artist, Track
 
@@ -301,9 +302,12 @@ def wrapped_page(request):
         genre_counts = Counter(genres)
         top_genres = [{'name': genre} for genre, count in genre_counts.most_common(5)]
 
-        # Prepare listening personality (placeholder logic)
-        listening_personality = "Adventurer"
-        personality_description = "You love discovering new music and branching out."
+        # Generate responses from Together API for insights
+        prompt1 = f"The is the users context {top_artists, top_tracks,}. Write a a sentence on what the user's top artists says about their music taste (ex/ how the user acts/thinks/anddresses)?"
+        insight1 = call_together_api(prompt1)
+
+        prompt2 = f"The user's top tracks are {', '.join([track['name'] for track in top_tracks[:5]])}. Provide a fun comment on these."
+        insight2 = call_together_api(prompt2)
 
     except requests.RequestException as e:
         messages.error(request, "Failed to fetch your Spotify Wrapped data.")
@@ -315,42 +319,14 @@ def wrapped_page(request):
         'top_artists': top_artists,
         'top_tracks': top_tracks,
         'top_genres': top_genres,
-        'listening_personality': listening_personality,
-        'personality_description': personality_description,
+        'listening_personality': insight1,  # Use the API output for insights
+        'personality_description': insight2,  # Use the API output for personality
         'time_range': time_range,
         'length': length,
         'total_minutes': total_minutes,
     }
 
     return render(request, 'wrapped/wrapped_page.html', context)
-
-
-
-
-@spotify_login_required
-def profile(request):
-    logger.debug("Entered profile view")
-    user_info = request.session.get('user_info')
-    logger.debug(f"user_info from session: {user_info}")
-
-    if not user_info:
-        logger.error("User info not found in session.")
-        messages.error(request, "Your session has expired. Please log in again.")
-        return redirect('logout')
-
-    try:
-        spotify_user = SpotifyUser.objects.get(spotify_id=user_info['id'])
-        wrapped_data_list = spotify_user.wrapped_data.all().order_by('-created_at')
-
-        context = {
-            'user_data': spotify_user,
-            'wrapped_data_list': wrapped_data_list,
-        }
-        return render(request, 'wrapped/profile.html', context)
-    except SpotifyUser.DoesNotExist:
-        logger.error("Spotify user not found in the database.")
-        messages.error(request, "User not found. Please log in again.")
-        return redirect('logout')
 
 @spotify_login_required
 def previous_wrap(request):
@@ -498,8 +474,55 @@ def save_wrapped(request):
         logger.error(f"Error saving Wrapped data: {e}")
         return JsonResponse({'error': 'Failed to save Wrapped data.'}, status=500)
 
+@spotify_login_required
+def profile(request):
+    logger.debug("Entered profile view")
+    user_info = request.session.get('user_info')
+    logger.debug(f"user_info from session: {user_info}")
 
+    if not user_info:
+        logger.error("User info not found in session.")
+        messages.error(request, "Your session has expired. Please log in again.")
+        return redirect('logout')
 
+    try:
+        spotify_user = SpotifyUser.objects.get(spotify_id=user_info['id'])
+        wrapped_data_list = spotify_user.wrapped_data.all().order_by('-created_at')
+
+        context = {
+            'user_data': spotify_user,
+            'wrapped_data_list': wrapped_data_list,
+        }
+        return render(request, 'wrapped/profile.html', context)
+    except SpotifyUser.DoesNotExist:
+        logger.error("Spotify user not found in the database.")
+        messages.error(request, "User not found. Please log in again.")
+        return redirect('logout')
+
+def call_together_api(prompt):
+    """
+    Calls the Together API with the given prompt and returns the response.
+    """
+    client = Together(api_key=settings.TOGETHER_API_KEY)
+    try:
+        # Call the Together API for the model completion
+        response = client.chat.completions.create(
+            model="meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
+            messages=[{"role": "user", "content": prompt}],
+            max_tokens=512,
+            temperature=0.7,
+            top_p=0.7,
+            top_k=50,
+            repetition_penalty=1,
+            stop=["<|eot_id|>", "<|eom_id|>"],
+            stream=False
+        )
+        # Get the content from the model's response
+        model_output = response.choices[0].message.content
+        return model_output
+    except requests.exceptions.RequestException as e:
+        print(f"Error annotating sentence: {e}")
+        return {"Error": str(e)}
 @spotify_login_required
 def delete_wrapped(request, wrapped_id):
     try:
