@@ -490,7 +490,6 @@
 
         <!-- Slide 1: Welcome -->
         <div class="slide active" id="slide1">
-            <img src="{% static 'wrapped/images/spotify-logo.png' %}" alt="Spotify Logo" class="spotify-logo">
             <div class="slide-content">
                 <h1>Welcome!</h1>
                 <h2>Let's take a look at your year in music.</h2>
@@ -500,7 +499,6 @@
 
         <!-- Slide 2: Top Genres -->
         <div class="slide" id="slide2">
-            <img src="{% static 'wrapped/images/spotify-logo.png' %}" alt="Spotify Logo" class="spotify-logo">
             <div class="slide-content">
                 <h2>Your Top Genres</h2>
                 <ol>
@@ -532,7 +530,6 @@
                 {% endif %}
                 <h2>Your Top Song</h2>
                 <h1>{{ top_tracks.0.name }}</h1>
-                <p>by {{ top_tracks.0.artists.all.0.name }}</p>
             </div>
             <div class="progress-bar"></div>
         </div>
