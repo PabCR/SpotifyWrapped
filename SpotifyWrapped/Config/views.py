@@ -17,6 +17,15 @@ from .models import SpotifyUser, WrappedData, Genre, Artist, Track
 
 logger = logging.getLogger(__name__)
 def contact_developers(request):
+    """
+    Handles the contact form submission and sends feedback via email.
+
+    Args:
+        request (HttpRequest): The HTTP request object.
+
+    Returns:
+        HttpResponse: Renders the contact form page or redirects to the home page after submission.
+    """
     if request.method == 'POST':
         form = FeedbackForm(request.POST)
         if form.is_valid():
@@ -39,6 +48,15 @@ def contact_developers(request):
 
 # Authentication Decorator
 def spotify_login_required(view_func):
+    """
+    Decorator to ensure the user is authenticated with Spotify before accessing a view.
+
+    Args:
+        view_func (function): The view function to wrap.
+
+    Returns:
+        function: The wrapped view function.
+    """
     @wraps(view_func)
     def _wrapped_view(request, *args, **kwargs):
         if not request.session.get('access_token'):
@@ -50,6 +68,15 @@ def spotify_login_required(view_func):
 
 # Prelogin View
 def prelogin(request):
+    """
+    Displays the pre-login page for users not authenticated with Spotify.
+
+    Args:
+        request (HttpRequest): The HTTP request object.
+
+    Returns:
+        HttpResponse: Renders the prelogin template.
+    """
     logger.debug("Entered prelogin view")
     if request.session.get('access_token'):
         logger.debug("User is already logged in, redirecting to home")
@@ -59,6 +86,15 @@ def prelogin(request):
 
 # Login View
 def login_view(request):
+    """
+    Redirects the user to Spotify's OAuth login page.
+
+    Args:
+        request (HttpRequest): The HTTP request object.
+
+    Returns:
+        HttpResponseRedirect: Redirects to Spotify's login URL.
+    """
     logger.debug("Entered login_view")
     if request.user.is_authenticated:
         logger.debug("User is authenticated, redirecting to home")
@@ -82,6 +118,15 @@ def login_view(request):
 
 # Callback View
 def callback_view(request):
+    """
+    Handles Spotify OAuth callback and retrieves an access token.
+
+    Args:
+        request (HttpRequest): The HTTP request object with an authorization code.
+
+    Returns:
+        HttpResponseRedirect: Redirects to the home page or prelogin on error.
+    """
     logger.debug("Entered callback_view")
     code = request.GET.get('code')
     if not code:
@@ -169,6 +214,15 @@ def callback_view(request):
 
 @spotify_login_required
 def home(request):
+    """
+    Displays the home page with the user's Spotify Wrapped data.
+
+    Args:
+        request (HttpRequest): The HTTP request object.
+
+    Returns:
+        HttpResponse: Renders the home page with user data.
+    """
     logger.debug("Entered home view")
     access_token = request.session.get('access_token')
     time_range = request.GET.get('time_range', 'medium_term')  # Default to 'medium_term'
@@ -254,6 +308,15 @@ def home(request):
 
 # Logout View
 def logout_view(request):
+    """
+    Logs the user out and clears their session.
+
+    Args:
+        request (HttpRequest): The HTTP request object.
+
+    Returns:
+        HttpResponseRedirect: Redirects to the prelogin page.
+    """
     logger.debug("Entered logout_view")
     # Logs the user out and clears the session
     request.session.flush()  # Clear session data
@@ -267,6 +330,15 @@ from django.http import JsonResponse
 
 @spotify_login_required
 def wrapped_page(request):
+    """
+    Displays the user's Spotify Wrapped page.
+
+    Args:
+        request (HttpRequest): The HTTP request object.
+
+    Returns:
+        HttpResponse: Renders the Wrapped page with top artists, tracks, and genres.
+    """
     access_token = request.session.get('access_token')
     time_range = request.GET.get('time_range', 'medium_term')
     length = request.GET.get('length', 10)
@@ -346,6 +418,15 @@ def wrapped_page(request):
 
 @spotify_login_required
 def previous_wrap(request):
+    """
+    Displays the user's previous Spotify Wrapped data and allows viewing details of a specific Wrapped entry.
+
+    Args:
+        request (HttpRequest): The HTTP request object.
+
+    Returns:
+        HttpResponse: Renders a list of past Wrapped data or details of a specific Wrapped entry.
+    """
     access_token = request.session.get('access_token')
     if not access_token:
         messages.error(request, "Session expired. Please log in again.")
@@ -454,7 +535,13 @@ def previous_wrap(request):
 @spotify_login_required
 def delete_account(request):
     """
-    Render the delete account confirmation page or handle account deletion.
+    Handles account deletion and logs out the user.
+
+    Args:
+        request (HttpRequest): The HTTP request object.
+
+    Returns:
+        HttpResponse: Renders the delete account confirmation page or redirects to prelogin.
     """
     if request.method == 'POST':
         user_id = request.session.get('spotify_user_id')
@@ -485,7 +572,13 @@ def delete_account(request):
 # Contact Us View
 def contact(request):
     """
-    Display the Contact Us page.
+    Handles the "Contact Us" page, allowing users to send feedback to the developers.
+
+    Args:
+        request (HttpRequest): The HTTP request object.
+
+    Returns:
+        HttpResponse: Renders the contact form page or redirects after submission.
     """
     if request.method == 'POST':
         form = FeedbackForm(request.POST)
@@ -517,6 +610,15 @@ import json
 @spotify_login_required
 @require_POST
 def save_wrapped(request):
+    """
+    Saves the user's Spotify Wrapped data.
+
+    Args:
+        request (HttpRequest): The HTTP request object with Wrapped data in the body.
+
+    Returns:
+        JsonResponse: Success or error message with Wrapped ID.
+    """
     logger.debug("Received POST request for saving Wrapped data.")
     logger.debug(f"Session data: {request.session.items()}")
 
@@ -604,6 +706,15 @@ def save_wrapped(request):
 
 @spotify_login_required
 def profile(request):
+    """
+    Displays the user's profile with past Wrapped data.
+
+    Args:
+        request (HttpRequest): The HTTP request object.
+
+    Returns:
+        HttpResponse: Renders the profile page.
+    """
     logger.debug("Entered profile view")
     user_info = request.session.get('user_info')
     logger.debug(f"user_info from session: {user_info}")
@@ -630,7 +741,13 @@ def profile(request):
 
 def call_together_api(prompt):
     """
-    Calls the Together API with the given prompt and returns the response.
+    Calls the Together API with the given prompt and retrieves a response.
+
+    Args:
+        prompt (str): The prompt to send to the API.
+
+    Returns:
+        str: The API response text.
     """
     client = Together(api_key=settings.TOGETHER_API_KEY)
     try:
@@ -654,6 +771,16 @@ def call_together_api(prompt):
         return {"Error": str(e)}
 @spotify_login_required
 def delete_wrapped(request, wrapped_id):
+    """
+    Deletes a specific Wrapped data entry for the logged-in user.
+
+    Args:
+        request (HttpRequest): The HTTP request object.
+        wrapped_id (int): The ID of the Wrapped data to delete.
+
+    Returns:
+        HttpResponseRedirect: Redirects to the user's profile page.
+    """
     try:
         wrapped = WrappedData.objects.get(id=wrapped_id, user__spotify_id=request.session['user_info']['id'])
         if request.method == 'POST':

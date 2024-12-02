@@ -234,6 +234,7 @@
     
         .wrapped-details ul li {
             margin: 5px 0;
+        }
     </style>
 </head>
 <body>
@@ -333,6 +334,15 @@
 
     <!-- Theme Toggle Script -->
     <script>
+        /**
+        * Toggles the website's theme based on the provided theme name.
+        *
+        * - Removes existing theme-related classes.
+        * - Adds the appropriate class for the selected theme.
+        * - Saves the selected theme in `localStorage` for persistence.
+        *
+        * @param {string} theme - The name of the theme to apply. Valid options are 'light', 'christmas', or 'dark'.
+        */
         function toggleTheme(theme) {
             // Remove all theme-related classes
             document.documentElement.classList.remove('light-mode', 'christmas-mode');
@@ -348,6 +358,13 @@
             localStorage.setItem('theme', theme);
         }
 
+        /**
+        * Applies the saved theme preference on page load.
+        *
+        * - Retrieves the saved theme from `localStorage`.
+        * - Defaults to 'dark' if no theme preference is saved.
+        * - Adds the corresponding class for the saved theme.
+        */
         // Apply saved theme preference on page load
         document.addEventListener('DOMContentLoaded', () => {
             const savedTheme = localStorage.getItem('theme') || 'dark'; // Default to dark
@@ -359,6 +376,15 @@
                 document.documentElement.classList.add('christmas-mode');
             }
         });
+
+        /**
+         * Toggles the visibility of an element by its ID.
+         *
+         * - If the element is currently displayed, it hides the element.
+         * - If the element is currently hidden, it displays the element.
+         *
+         * @param {string} id - The ID of the element to toggle.
+         */
         function toggleDetails(id) {
             const details = document.getElementById(id);
             details.style.display = details.style.display === "block" ? "none" : "block";

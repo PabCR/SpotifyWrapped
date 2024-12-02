@@ -171,6 +171,13 @@
     </footer>
 
     <script>
+        /**
+         * Applies the appropriate theme on page load based on user preferences or system settings.
+         *
+         * - If a theme is saved in `localStorage`, it applies the saved theme.
+         * - If no theme is saved, it applies 'dark' if the system prefers dark mode.
+         * - Defaults to 'light' if no preference is saved or detected.
+         */
         document.addEventListener('DOMContentLoaded', () => {
             const savedTheme = localStorage.getItem('theme');
             const prefersDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;

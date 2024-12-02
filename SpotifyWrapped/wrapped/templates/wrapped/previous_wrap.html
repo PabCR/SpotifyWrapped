@@ -221,8 +221,15 @@
     </div>
 
     <script>
-        // JavaScript for Theme Toggle and Other Functionalities
-        // Assuming similar functions are already defined in other templates
+        /**
+         * Toggles the website's theme based on the provided theme name.
+         *
+         * - Removes any existing theme-related classes.
+         * - Adds the selected theme's class to the `document.documentElement`.
+         * - Saves the selected theme in `localStorage` for persistence.
+         *
+         * @param {string} theme - The name of the theme to apply. Valid options are 'light', 'christmas', or 'dark'.
+         */
         function toggleTheme(theme) {
             // Remove all theme-related classes
             document.documentElement.classList.remove('light-mode', 'christmas-mode');
@@ -238,7 +245,13 @@
             localStorage.setItem('theme', theme);
         }
 
-        // Apply saved theme preference on page load
+        /**
+         * Applies the saved theme preference on page load.
+         *
+         * - Retrieves the saved theme from `localStorage`.
+         * - Defaults to 'dark' if no preference is found.
+         * - Applies the appropriate theme class to the `document.documentElement`.
+         */
         document.addEventListener('DOMContentLoaded', () => {
             const savedTheme = localStorage.getItem('theme') || 'dark'; // Default to dark
             if (savedTheme === 'dark') {
@@ -250,7 +263,11 @@
             }
         });
 
-        // Save Wrapped function (if needed on this page)
+        /**
+         * Alerts the user about the availability of the "Save Wrapped" functionality.
+         *
+         * - This is a placeholder function for pages where the save functionality is not implemented.
+         */
         function saveWrapped() {
             // Implementation similar to other pages
             alert('Save Wrapped functionality is available on the Home page.');

@@ -145,6 +145,12 @@
     </div>
 
     <script>
+        /**
+         * Applies the appropriate theme on page load based on user preferences or system settings.
+         *
+         * - Updates the `data-theme` attribute and applies specific classes to the document element.
+         * - Changes the Spotify logo based on the selected theme.
+         */
         document.addEventListener('DOMContentLoaded', () => {
             const savedTheme = localStorage.getItem('theme');
             const prefersDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -163,12 +169,22 @@
             }
         });
 
+        /**
+         * Animates the Spotify logo by bouncing it around the screen.
+         *
+         * - The logo changes direction when it hits the edge of the screen.
+         * - Position and speed of movement are updated on each frame.
+         */
         const logo = document.querySelector('.spotify');
         let xPos = 0;
         let yPos = 0;
         let xSpeed = 2;
         let ySpeed = 2;
 
+        /**
+         * Continuously animates the Spotify logo, making it bounce within the viewport.
+         * Uses `requestAnimationFrame` for smooth animations.
+         */
         function animateLogo() {
             const logoWidth = logo.offsetWidth;
             const logoHeight = logo.offsetHeight;
@@ -190,7 +206,7 @@
 
             requestAnimationFrame(animateLogo);
         }
-
+        //Start the logo animation
         animateLogo();
     </script>
 </body>

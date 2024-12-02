@@ -596,14 +596,26 @@
     </div>
 
     <script>
+        /**
+         * Stores the ID of the saved Wrapped data.
+         * @type {number|null}
+         */
         let savedWrappedId = null; // Variable to store the saved Wrapped's ID
 
-        // JavaScript for Slide Transitions
+        /**
+         * Manages slide transitions for a slideshow.
+         * - Slides change every 10 seconds by default.
+         */
         let currentSlide = 0;
         const slides = document.querySelectorAll('.slide');
         const slideInterval = 10000; // 10 seconds per slide
         let slideTimer;
 
+        /**
+         * Displays a specific slide based on its index.
+         *
+         * @param {number} index - The index of the slide to display.
+         */
         function showSlide(index) {
             slides.forEach((slide, idx) => {
                 slide.classList.remove('active');
@@ -613,16 +625,25 @@
             });
         }
 
+        /**
+         * Moves to the next slide in the slideshow.
+         */
         function nextSlide() {
             currentSlide = (currentSlide + 1) % slides.length;
             showSlide(currentSlide);
         }
 
+        /**
+         * Moves to the previous slide in the slideshow.
+         */
         function prevSlide() {
             currentSlide = (currentSlide - 1 + slides.length) % slides.length;
             showSlide(currentSlide);
         }
 
+        /**
+         * Starts the slideshow with automatic transitions.
+         */
         function startSlideShow() {
             slideTimer = setInterval(nextSlide, slideInterval);
         }
@@ -630,7 +651,14 @@
         // Start the slideshow
         startSlideShow();
 
-        // Theme toggle functionality
+        /**
+         * Toggles the website's theme.
+         *
+         * - Removes any existing theme-related classes.
+         * - Applies the selected theme and stores it in `localStorage`.
+         *
+         * @param {string} theme - The name of the theme ('light', 'christmas', or 'dark').
+         */
         function toggleTheme(theme) {
             // Remove all theme-related classes
             document.documentElement.classList.remove('light-mode', 'christmas-mode');
@@ -646,7 +674,9 @@
             localStorage.setItem('theme', theme);
         }
 
-        // Apply saved theme preference on page load
+        /**
+         * Applies the saved theme preference on page load.
+         */
         document.addEventListener('DOMContentLoaded', () => {
             const savedTheme = localStorage.getItem('theme') || 'dark'; // Default to dark
             if (savedTheme === 'dark') {
@@ -658,6 +688,12 @@
             }
         });
 
+        /**
+         * Retrieves a cookie value by name.
+         *
+         * @param {string} name - The name of the cookie to retrieve.
+         * @returns {string|null} The cookie value or `null` if not found.
+         */
         function getCookie(name) {
             let cookieValue = null;
             if (document.cookie && document.cookie !== '') {
@@ -674,7 +710,10 @@
             return cookieValue;
         }
 
-        // Save Wrapped function
+        /**
+         * Saves the user's Wrapped data to the server.
+         * Uses the CSRF token for secure POST requests.
+         */
         function saveWrapped() {
             // Prepare the data to send
             const data = {
@@ -741,7 +780,9 @@
                 });
         }
 
-        // Share Wrapped function
+       /**
+         * Shares the user's Wrapped data via native or fallback methods.
+         */
         function shareWrapped() {
             if (!savedWrappedId) {
                 alert('Please save your Wrapped first by clicking the 💾 button.');

@@ -311,7 +311,7 @@ header h1 {
         }
 
 /* Responsive Adjustments */
-@@media (max-width: 768px) {
+@media (max-width: 768px) {
     .side-by-side {
         flex-direction: column; /* Stacks sections vertically on smaller screens */
         align-items: center;
@@ -424,7 +424,11 @@ header h1 {
 </footer>
 
 <script>
-    // Theme toggle functionality
+    /**
+     * Toggles the website's theme based on the provided theme name.
+     * 
+     * @param {string} theme - The name of the theme to apply. Valid options are 'light', 'christmas', or 'dark'.
+     */
     function toggleTheme(theme) {
         // Remove all theme-related classes
         document.documentElement.classList.remove('light-mode', 'christmas-mode');
@@ -440,7 +444,9 @@ header h1 {
         localStorage.setItem('theme', theme);
     }
 
-    // Apply saved theme preference on page load
+    /**
+     * Applies the saved theme preference on page load. Defaults to 'dark' if no preference is found.
+     */
     document.addEventListener('DOMContentLoaded', () => {
         const savedTheme = localStorage.getItem('theme') || 'dark'; // Default to dark
         if (savedTheme === 'dark') {
@@ -452,13 +458,19 @@ header h1 {
         }
     });
 
-    // Dropdown toggle functionality
+    /**
+     * Toggles the visibility of the settings dropdown menu.
+     */
     function toggleDropdown() {
         const dropdown = document.getElementById('settingsDropdown');
         dropdown.classList.toggle('show');
     }
 
-    // Close dropdown if clicked outside
+    /**
+     * Closes the dropdown menu if a click occurs outside of the menu.
+     * 
+     * @param {MouseEvent} event - The click event object.
+     */
     window.onclick = function(event) {
         if (!event.target.matches('.settings-button')) {
             const dropdown = document.getElementById('settingsDropdown');
@@ -467,6 +479,9 @@ header h1 {
             }
         }
     };
+    /**
+     * Redirects the user to the Wrapped page with selected time range and length parameters.
+     */
     function redirectToWrappedPage() {
         const timeRange = document.getElementById('time_range').value;
         const length = document.getElementById('length').value;

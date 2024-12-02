@@ -181,6 +181,13 @@
     <a href="/" class="back-button">Back to Home</a>
 
     <script>
+        /**
+         * Sets the website's theme on page load based on saved preferences or system settings.
+         * 
+         * - If a theme is saved in `localStorage`, it applies that theme.
+         * - If no theme is saved, it defaults to 'dark' if the user's system prefers dark mode.
+         * - Defaults to 'light' if no preference is set or saved.
+         */
         document.addEventListener('DOMContentLoaded', () => {
             const savedTheme = localStorage.getItem('theme');
             const prefersDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
