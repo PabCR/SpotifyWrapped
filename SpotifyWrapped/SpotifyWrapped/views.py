@@ -4,10 +4,27 @@ from .services import get_user_top_data, generate_chatbot_response
 
 
 def home(request):
+    """
+    Renders the home page of the Spotify Wrapped application.
+
+    Args:
+        request (HttpRequest): The HTTP request object.
+
+    Returns:
+        HttpResponse: The rendered home page template.
+    """
     return render(request, 'SpotifyWrapped/home.html')
 
 def spotify_wrapped(request):
-    # Get user's top Spotify data
+    """
+    Retrieves the user's top Spotify data and renders the Spotify Wrapped page.
+
+    Args:
+        request (HttpRequest): The HTTP request object.
+
+    Returns:
+        HttpResponse: The rendered template containing the user's top tracks and artists.
+    """
     top_data = get_user_top_data()
 
     # Pass the data to the template
@@ -17,7 +34,16 @@ def spotify_wrapped(request):
     })
 
 def spotify_chatbot(request):
-    # Get top Spotify data
+    """
+    Generates a personalized chatbot response based on the user's Spotify data 
+    and renders it in the chatbot response template.
+
+    Args:
+        request (HttpRequest): The HTTP request object.
+
+    Returns:
+        HttpResponse: The rendered template containing the chatbot's response.
+    """
     top_data = get_user_top_data()
     
     # Generate a personalized response using OpenAI

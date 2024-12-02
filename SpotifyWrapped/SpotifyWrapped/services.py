@@ -8,6 +8,9 @@ openai.api_key = settings.CHATBOT_KEY
 def get_spotify_client():
     """
     Initializes and returns a Spotify client with OAuth authentication.
+
+    Returns:
+        spotipy.Spotify: A Spotify client authenticated with the user's credentials.
     """
     auth_manager = SpotifyOAuth(
         client_id=settings.SPOTIFY_CLIENT_ID,
@@ -19,8 +22,16 @@ def get_spotify_client():
 
 def get_user_top_data():
     """
-    Retrieves the top tracks and artists for the authenticated user.
-    Returns a dictionary with lists of top tracks and artists.
+    Retrieves the top tracks and artists for the authenticated Spotify user.
+
+    Returns:
+        dict: A dictionary containing:
+            - 'tracks' (list of dict): A list of dictionaries with details of the top tracks.
+                Each dictionary contains:
+                - 'name' (str): The name of the track.
+                - 'artist' (str): The name of the track's artist.
+                - 'preview_url' (str): A URL for a 30-second preview of the track (if available).
+            - 'artists' (list of str): A list of the user's top artist names.
     """
     sp = get_spotify_client()
     
@@ -47,7 +58,14 @@ def get_user_top_data():
 
 def generate_chatbot_response(top_data):
     """
-    Uses OpenAI API to create a personalized message based on the user’s top artists and tracks.
+    Generates a personalized chatbot response based on the user's music taste.
+
+    Args:
+        top_data (dict): A dictionary containing the user's top artists and tracks.
+                        Typically generated using `get_user_top_data()`.
+
+    Returns:
+        str: An insightful and fun comment about the user's music taste.
     """
     # Prepare a prompt based on the user's data
     prompt = (
