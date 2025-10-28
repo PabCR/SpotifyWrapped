@@ -39,7 +39,7 @@ using the CLI (`vercel env add`):
 - `DJANGO_ALLOWED_HOSTS=.vercel.app`
 - `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REDIRECT_URI`
 - `DEFAULT_FROM_EMAIL`
-- `OPEN_AI_KEY` / `TOGETHER_API_KEY` (optional)
+- `OPEN_AI_KEY` (optional)
 - `DATABASE_URL` pointing to a managed Postgres service (Neon, Supabase, Render, etc.)
 
 ## 3. Deploy via the Vercel CLI

@@ -57,7 +57,7 @@ DJANGO_DEBUG=True
 ```
 
 Optional integrations:
-- `OPEN_AI_KEY` and/or `TOGETHER_API_KEY` if you want to generate AI commentary.
+- `OPEN_AI_KEY` if you want to generate AI commentary.
 - `DATABASE_URL` for a managed Postgres instance when you outgrow the default SQLite.
 
 ## Running the App
