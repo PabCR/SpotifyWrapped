@@ -569,38 +569,6 @@ def delete_account(request):
     logger.debug("Rendering delete_account page.")
     return render(request, 'wrapped/delete_account.html')
 
-# Contact Us View
-def contact(request):
-    """
-    Handles the "Contact Us" page, allowing users to send feedback to the developers.
-
-    Args:
-        request (HttpRequest): The HTTP request object.
-
-    Returns:
-        HttpResponse: Renders the contact form page or redirects after submission.
-    """
-    if request.method == 'POST':
-        form = FeedbackForm(request.POST)
-        if form.is_valid():
-            email = form.cleaned_data['email']
-            message = form.cleaned_data['message']
-
-            # Send email
-            send_mail(
-                subject="New Feedback from Spotify Wrapped User",
-                message=f"From: {email}\n\nMessage:\n{message}",
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=['your_email@example.com'],  # Replace with your email
-            )
-
-            messages.success(request, "Your message has been sent. Thank you for your feedback!")
-            return redirect('home')  # Redirect to the home page
-    else:
-        form = FeedbackForm()
-
-    return render(request, 'wrapped/contact.html', {'form': form})
-
 from django.views.decorators.http import require_POST
 from django.http import JsonResponse
 import json
