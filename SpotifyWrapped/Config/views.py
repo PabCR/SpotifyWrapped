@@ -63,7 +63,6 @@ def spotify_login_required(view_func):
             messages.error(request, "You must be logged in to access this page.")
             return redirect('prelogin')
         return view_func(request, *args, **kwargs)
-    pass
     return _wrapped_view
 
 # Prelogin View
@@ -695,11 +694,6 @@ def save_wrapped(request):
 
         # Return the wrapped_id in the response
         return JsonResponse({'message': 'Wrapped saved successfully.', 'wrapped_id': wrapped.id}, status=200)
-    except Exception as e:
-        logger.error(f"Error saving Wrapped data: {e}")
-        return JsonResponse({'error': 'Failed to save Wrapped data.'}, status=500)
-
-        return JsonResponse({'message': 'Wrapped saved successfully.'}, status=200)
     except Exception as e:
         logger.error(f"Error saving Wrapped data: {e}")
         return JsonResponse({'error': 'Failed to save Wrapped data.'}, status=500)
