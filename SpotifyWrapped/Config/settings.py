@@ -28,7 +28,13 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-0^zl0ab!h!wfy8&$%37
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DJANGO_DEBUG', 'False').lower() == 'true'
 
-ALLOWED_HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,.vercel.app').split(',')
+ALLOWED_HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+# For Vercel deployment, allow all vercel.app subdomains
+if os.getenv('VERCEL'):
+    ALLOWED_HOSTS.extend([
+        '*.vercel.app',
+        '.vercel.app',  # This allows all subdomains
+    ])
 
 
 # Application definition
