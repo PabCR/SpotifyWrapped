@@ -472,6 +472,9 @@
     </style>
 </head>
 <body>
+    <!-- CSRF Token for AJAX requests -->
+    {% csrf_token %}
+    
     <div class="slides">
         <!-- Persistent Header -->
         <div class="persistent-header">
@@ -750,8 +753,8 @@
                 length: {{ length|default:"10" }},
             };
 
-            // Get CSRF token from cookie
-            const csrftoken = getCookie('csrftoken');
+            // Get CSRF token from the hidden input field or cookie
+            const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value || getCookie('csrftoken');
 
             fetch("{% url 'save_wrapped' %}", {
                 method: 'POST',
