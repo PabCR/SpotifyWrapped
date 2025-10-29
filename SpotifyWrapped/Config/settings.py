@@ -89,9 +89,9 @@ WSGI_APPLICATION = 'SpotifyWrapped.Config.wsgi.application'
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
 # Use PostgreSQL in production (Vercel) and SQLite for local development
-if os.getenv('DATABASE_URL'):
+if os.getenv('WRAPPED_STORAGE_DATABASE_URL'):
     DATABASES = {
-        'default': dj_database_url.parse(os.getenv('DATABASE_URL'))
+        'default': dj_database_url.parse(os.getenv('WRAPPED_STORAGE_DATABASE_URL'))
     }
 else:
     DATABASES = {
