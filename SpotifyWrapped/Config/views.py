@@ -10,7 +10,7 @@ import base64
 import logging
 import json
 import urllib.parse
-from together import Together
+import openai
 from collections import Counter
 from .models import SpotifyUser, WrappedData, Genre, Artist, Track
 
@@ -37,7 +37,7 @@ def contact_developers(request):
                 subject="New Feedback from Spotify Wrapped User",
                 message=f"From: {email}\n\nMessage:\n{message}",
                 from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=['your_email@example.com'],  # Replace with your email
+                recipient_list=[settings.DEFAULT_FROM_EMAIL],  # Send to configured email
             )
             
             return redirect('home')  # Redirect to the home page
@@ -63,7 +63,6 @@ def spotify_login_required(view_func):
             messages.error(request, "You must be logged in to access this page.")
             return redirect('prelogin')
         return view_func(request, *args, **kwargs)
-    pass
     return _wrapped_view
 
 # Prelogin View
@@ -380,12 +379,13 @@ def wrapped_page(request):
         genre_counts = Counter(genres)
         top_genres = [{'name': genre} for genre, count in genre_counts.most_common(5)]
 
-        # Generate responses from Together API for insights
-        prompt1 = f"The is the users context {top_artists, top_tracks,}. Write a a sentence on what the user's top artists says about their music taste (ex/ how the user acts/thinks/anddresses)?"
-        insight1 = call_together_api(prompt1)
+        # Generate responses from OpenAI API for insights
+        artist_names = [artist['name'] for artist in top_artists[:5]]
+        prompt1 = f"Top artists: {', '.join(artist_names)}. Write one sentence about what this music taste says about the person's personality."
+        insight1 = call_openai_api(prompt1)
 
         prompt2 = f"The user's top tracks are {', '.join([track['name'] for track in top_tracks[:5]])}. Provide a fun comment on these."
-        insight2 = call_together_api(prompt2)
+        insight2 = call_openai_api(prompt2)
 
     except requests.RequestException as e:
         messages.error(request, "Failed to fetch your Spotify Wrapped data.")
@@ -569,38 +569,6 @@ def delete_account(request):
     logger.debug("Rendering delete_account page.")
     return render(request, 'wrapped/delete_account.html')
 
-# Contact Us View
-def contact(request):
-    """
-    Handles the "Contact Us" page, allowing users to send feedback to the developers.
-
-    Args:
-        request (HttpRequest): The HTTP request object.
-
-    Returns:
-        HttpResponse: Renders the contact form page or redirects after submission.
-    """
-    if request.method == 'POST':
-        form = FeedbackForm(request.POST)
-        if form.is_valid():
-            email = form.cleaned_data['email']
-            message = form.cleaned_data['message']
-
-            # Send email
-            send_mail(
-                subject="New Feedback from Spotify Wrapped User",
-                message=f"From: {email}\n\nMessage:\n{message}",
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=['your_email@example.com'],  # Replace with your email
-            )
-
-            messages.success(request, "Your message has been sent. Thank you for your feedback!")
-            return redirect('home')  # Redirect to the home page
-    else:
-        form = FeedbackForm()
-
-    return render(request, 'wrapped/contact.html', {'form': form})
-
 from django.views.decorators.http import require_POST
 from django.http import JsonResponse
 import json
@@ -698,11 +666,6 @@ def save_wrapped(request):
         logger.error(f"Error saving Wrapped data: {e}")
         return JsonResponse({'error': 'Failed to save Wrapped data.'}, status=500)
 
-        return JsonResponse({'message': 'Wrapped saved successfully.'}, status=200)
-    except Exception as e:
-        logger.error(f"Error saving Wrapped data: {e}")
-        return JsonResponse({'error': 'Failed to save Wrapped data.'}, status=500)
-
 
 @spotify_login_required
 def profile(request):
@@ -739,36 +702,30 @@ def profile(request):
         return redirect('logout')
 
 
-def call_together_api(prompt):
+def call_openai_api(prompt):
     """
-    Calls the Together API with the given prompt and retrieves a response.
-
+    Calls the OpenAI API with the given prompt and retrieves a response.
+    
     Args:
         prompt (str): The prompt to send to the API.
-
+    
     Returns:
         str: The API response text.
     """
-    client = Together(api_key=settings.TOGETHER_API_KEY)
+    client = openai.OpenAI(api_key=settings.OPENAI_API_KEY)
     try:
-        # Call the Together API for the model completion
         response = client.chat.completions.create(
-            model="meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
+            model="gpt-3.5-turbo",
             messages=[{"role": "user", "content": prompt}],
             max_tokens=512,
             temperature=0.7,
             top_p=0.7,
-            top_k=50,
-            repetition_penalty=1,
-            stop=["<|eot_id|>", "<|eom_id|>"],
-            stream=False
         )
-        # Get the content from the model's response
         model_output = response.choices[0].message.content
         return model_output
-    except requests.exceptions.RequestException as e:
-        print(f"Error annotating sentence: {e}")
-        return {"Error": str(e)}
+    except Exception as e:
+        print(f"Error calling OpenAI API: {e}")
+        return f"Error: {str(e)}"
 @spotify_login_required
 def delete_wrapped(request, wrapped_id):
     """

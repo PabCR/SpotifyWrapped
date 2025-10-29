@@ -57,7 +57,7 @@ DJANGO_DEBUG=True
 ```
 
 Optional integrations:
-- `OPEN_AI_KEY` and/or `TOGETHER_API_KEY` if you want to generate AI commentary.
+- `OPEN_AI_KEY` if you want to generate AI commentary.
 - `DATABASE_URL` for a managed Postgres instance when you outgrow the default SQLite.
 
 ## Running the App
@@ -78,19 +78,11 @@ Optional integrations:
 
 ## Testing
 
-Automated tests keep the project presentation-ready. Two options are available:
+Automated tests keep the project presentation-ready. Run the Django test suite:
 
-1. **Django test runner** (works out of the box):
-   ```bash
-   python manage.py test
-   ```
-
-2. **SwiftPM helper** (handy on macOS/Linux if you prefer a single entry point):
-   ```bash
-   swift run RunTests
-   ```
-   The Swift target defined in `Package.swift` simply shells out to `python manage.py test` so you can
-   demonstrate automated checks without additional tooling.
+```bash
+python manage.py test
+```
 
 ## Deploying to Vercel (Portfolio Friendly)
 
@@ -115,8 +107,6 @@ if you want more production hardening.
 ```
 SpotifyWrapped/
 ├── README.md
-├── Package.swift              # SwiftPM helper for running the Django test suite
-├── Scripts/RunTests/main.swift
 ├── docs/PORTFOLIO_DEPLOYMENT.md
 ├── manage.py
 ├── requirements.txt

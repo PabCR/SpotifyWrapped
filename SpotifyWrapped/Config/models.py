@@ -99,7 +99,6 @@ class WrappedData(models.Model):
         time_range (str): The time range for the data (e.g., 'short_term', 'medium_term').
         length (int): The number of top items included.
         created_at (DateTimeField): The timestamp when the wrapped data was created.
-        album_image_url (str): URL to the album cover image for the top track (optional).
     """
     user = models.ForeignKey(SpotifyUser, on_delete=models.CASCADE, related_name='wrapped_data')
     total_minutes = models.IntegerField()
@@ -111,7 +110,6 @@ class WrappedData(models.Model):
     time_range = models.CharField(max_length=50)
     length = models.IntegerField(default=10)  # Number of top items
     created_at = models.DateTimeField(default=timezone.now)
-    album_image_url = models.URLField(default='black.png')
 
     def __str__(self):
         """
