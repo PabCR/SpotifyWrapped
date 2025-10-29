@@ -2,7 +2,7 @@ Django==5.1.1
 whitenoise==6.8.2
 python-dotenv==1.0.1
 requests==2.31.0
-openai==0.27.8
+openai>=1.0.0
 pillow==10.4.0
 django-extensions==3.2.3
 psycopg2-binary==2.9.9
