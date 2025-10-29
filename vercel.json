@@ -13,5 +13,6 @@
   ],
   "env": {
     "DJANGO_SETTINGS_MODULE": "SpotifyWrapped.Config.settings"
-  }
+  },
+  "buildCommand": "python vercel-build.py"
 }
