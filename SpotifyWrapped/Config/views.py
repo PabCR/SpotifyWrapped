@@ -789,3 +789,16 @@ def delete_wrapped(request, wrapped_id):
     except WrappedData.DoesNotExist:
         messages.error(request, 'Wrapped not found.')
     return redirect('profile')
+
+
+def run_migrations(request):
+    """Temporary endpoint to run migrations - REMOVE AFTER USE"""
+    from django.core.management import execute_from_command_line
+    from django.http import JsonResponse
+    
+    try:
+        # Run migrations
+        execute_from_command_line(['manage.py', 'migrate'])
+        return JsonResponse({'status': 'Migrations completed successfully'})
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)

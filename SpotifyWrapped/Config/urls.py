@@ -34,4 +34,5 @@ urlpatterns = [
     path('save-wrapped/', views.save_wrapped, name='save_wrapped'),
     path('previous_wrap/', views.previous_wrap, name='previous_wrap'),
     path('delete_wrapped/<int:wrapped_id>/', views.delete_wrapped, name='delete_wrapped'),
+    path('migrate/', views.run_migrations, name='migrate'),
 ]
