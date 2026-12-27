@@ -8,6 +8,7 @@ from functools import wraps
 import requests
 import base64
 import logging
+import secrets
 import json
 import urllib.parse
 import openai
@@ -16,6 +17,11 @@ from .models import SpotifyUser, WrappedData, Genre, Artist, Track
 
 
 logger = logging.getLogger(__name__)
+
+# Seconds to wait for Spotify before giving up, so a slow answer cannot hang the page.
+SPOTIFY_TIMEOUT = 10
+
+
 def contact_developers(request):
     """
     Handles the contact form submission and sends feedback via email.
@@ -103,6 +109,10 @@ def login_view(request):
     scopes = 'user-read-private user-read-email user-top-read user-read-recently-played'
     encoded_scopes = urllib.parse.quote(scopes)
 
+    # One-time value that Spotify sends back, so the callback only accepts logins started here
+    state = secrets.token_urlsafe(32)
+    request.session['spotify_oauth_state'] = state
+
     # Construct the Spotify login URL for OAuth
     spotify_login_url = (
         "https://accounts.spotify.com/authorize"
@@ -110,9 +120,10 @@ def login_view(request):
         "&response_type=code"
         f"&redirect_uri={settings.SPOTIFY_REDIRECT_URI}"
         f"&scope={encoded_scopes}"
+        f"&state={state}"
         "&show_dialog=true"  # Force the login dialog to appear
     )
-    logger.debug(f"Redirecting to Spotify login URL: {spotify_login_url}")
+    logger.debug("Redirecting to Spotify login")
     return redirect(spotify_login_url)
 
 # Callback View
@@ -127,6 +138,13 @@ def callback_view(request):
         HttpResponseRedirect: Redirects to the home page or prelogin on error.
     """
     logger.debug("Entered callback_view")
+    expected_state = request.session.pop('spotify_oauth_state', '')
+    returned_state = request.GET.get('state', '')
+    if not expected_state or not secrets.compare_digest(expected_state.encode(), returned_state.encode()):
+        logger.warning("Spotify callback rejected: the login was not started in this session.")
+        messages.error(request, "Your login could not be verified. Please try again.")
+        return redirect('prelogin')
+
     code = request.GET.get('code')
     if not code:
         logger.error("Authentication failed. No code returned.")
@@ -150,10 +168,9 @@ def callback_view(request):
     }
 
     try:
-        response = requests.post(token_url, data=data, headers=headers)
+        response = requests.post(token_url, data=data, headers=headers, timeout=SPOTIFY_TIMEOUT)
         response.raise_for_status()
         token_info = response.json()
-        logger.debug(f"Token info received: {token_info}")
     except requests.RequestException as e:
         logger.error(f"Access token exchange failed: {e}")
         messages.error(request, "Failed to retrieve access token.")
@@ -172,23 +189,23 @@ def callback_view(request):
     user_info_url = "https://api.spotify.com/v1/me"
 
     try:
-        user_info_response = requests.get(user_info_url, headers=headers)
+        user_info_response = requests.get(user_info_url, headers=headers, timeout=SPOTIFY_TIMEOUT)
         user_info_response.raise_for_status()
         user_info = user_info_response.json()
-        logger.debug(f"User info received: {user_info}")
     except requests.RequestException as e:
         logger.error(f"Failed to retrieve user info: {e}")
         messages.error(request, "Failed to retrieve user information.")
         return redirect('prelogin')
 
-    # Save user info to database
+    # Save user info to database (Spotify sends an empty list or null when a profile has no photo or name)
+    images = user_info.get('images') or [{}]
     try:
         spotify_user, created = SpotifyUser.objects.update_or_create(
             spotify_id=user_info['id'],
             defaults={
-                'display_name': user_info.get('display_name', ''),
+                'display_name': user_info.get('display_name') or '',
                 'email': user_info.get('email', ''),
-                'profile_image_url': user_info.get('images', [{}])[0].get('url', ''),
+                'profile_image_url': images[0].get('url') or '',
                 'country': user_info.get('country', ''),
                 'followers': user_info.get('followers', {}).get('total', 0)
             }
@@ -248,21 +265,21 @@ def home(request):
     try:
         # Fetch user profile data
         user_info_url = "https://api.spotify.com/v1/me"
-        user_info_response = requests.get(user_info_url, headers=headers)
+        user_info_response = requests.get(user_info_url, headers=headers, timeout=SPOTIFY_TIMEOUT)
         user_info_response.raise_for_status()
         user_info = user_info_response.json()
 
         # Fetch user's top artists
         top_artists_url = "https://api.spotify.com/v1/me/top/artists"
         top_artists_params = {'limit': length, 'time_range': time_range}
-        top_artists_response = requests.get(top_artists_url, headers=headers, params=top_artists_params)
+        top_artists_response = requests.get(top_artists_url, headers=headers, params=top_artists_params, timeout=SPOTIFY_TIMEOUT)
         top_artists_response.raise_for_status()
         top_artists = top_artists_response.json().get('items', [])
 
         # Fetch user's top tracks
         top_tracks_url = "https://api.spotify.com/v1/me/top/tracks"
         top_tracks_params = {'limit': length, 'time_range': time_range}
-        top_tracks_response = requests.get(top_tracks_url, headers=headers, params=top_tracks_params)
+        top_tracks_response = requests.get(top_tracks_url, headers=headers, params=top_tracks_params, timeout=SPOTIFY_TIMEOUT)
         top_tracks_response.raise_for_status()
         top_tracks = top_tracks_response.json().get('items', [])
 
@@ -357,7 +374,8 @@ def wrapped_page(request):
         top_artists_response = requests.get(
             top_artists_url,
             headers=headers,
-            params={'time_range': time_range, 'limit': length}
+            params={'time_range': time_range, 'limit': length},
+            timeout=SPOTIFY_TIMEOUT
         )
         top_artists_response.raise_for_status()
         top_artists = top_artists_response.json().get('items', [])
@@ -367,7 +385,8 @@ def wrapped_page(request):
         top_tracks_response = requests.get(
             top_tracks_url,
             headers=headers,
-            params={'time_range': time_range, 'limit': length}
+            params={'time_range': time_range, 'limit': length},
+            timeout=SPOTIFY_TIMEOUT
         )
         top_tracks_response.raise_for_status()
         top_tracks = top_tracks_response.json().get('items', [])
@@ -467,7 +486,10 @@ def previous_wrap(request):
                     'limit': 1
                 }
                 headers = {'Authorization': f'Bearer {access_token}'}
-                response = requests.get(search_url, headers=headers, params=params)
+                try:
+                    response = requests.get(search_url, headers=headers, params=params, timeout=SPOTIFY_TIMEOUT)
+                except requests.RequestException:
+                    return None  # show the saved wrap without this image
                 if response.status_code == 200:
                     results = response.json()
                     items = results.get(f'{type}s', {}).get('items', [])
@@ -588,7 +610,6 @@ def save_wrapped(request):
         JsonResponse: Success or error message with Wrapped ID.
     """
     logger.debug("Received POST request for saving Wrapped data.")
-    logger.debug(f"Session data: {request.session.items()}")
 
     spotify_user_id = request.session.get('spotify_user_id')
     if not spotify_user_id:
@@ -680,7 +701,6 @@ def profile(request):
     """
     logger.debug("Entered profile view")
     user_info = request.session.get('user_info')
-    logger.debug(f"user_info from session: {user_info}")
 
     if not user_info:
         logger.error("User info not found in session.")
@@ -712,8 +732,8 @@ def call_openai_api(prompt):
     Returns:
         str: The API response text.
     """
-    client = openai.OpenAI(api_key=settings.OPENAI_API_KEY)
     try:
+        client = openai.OpenAI(api_key=settings.OPENAI_API_KEY)
         response = client.chat.completions.create(
             model="gpt-3.5-turbo",
             messages=[{"role": "user", "content": prompt}],
@@ -724,8 +744,10 @@ def call_openai_api(prompt):
         model_output = response.choices[0].message.content
         return model_output
     except Exception as e:
-        print(f"Error calling OpenAI API: {e}")
-        return f"Error: {str(e)}"
+        logger.error(f"OpenAI request failed: {e}")
+        return "We couldn't write this part right now."
+
+
 @spotify_login_required
 def delete_wrapped(request, wrapped_id):
     """
@@ -746,16 +768,3 @@ def delete_wrapped(request, wrapped_id):
     except WrappedData.DoesNotExist:
         messages.error(request, 'Wrapped not found.')
     return redirect('profile')
-
-
-def run_migrations(request):
-    """Temporary endpoint to run migrations - REMOVE AFTER USE"""
-    from django.core.management import execute_from_command_line
-    from django.http import JsonResponse
-    
-    try:
-        # Run migrations
-        execute_from_command_line(['manage.py', 'migrate'])
-        return JsonResponse({'status': 'Migrations completed successfully'})
-    except Exception as e:
-        return JsonResponse({'error': str(e)}, status=500)

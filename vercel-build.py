@@ -24,7 +24,7 @@ def main():
         print("⚠️  No database URL found, skipping migrations")
         return
     
-    print(f"📊 Database URL found: {db_url[:20]}...")
+    print("📊 Database URL found")
     
     try:
         print("🔄 Running database migrations...")
