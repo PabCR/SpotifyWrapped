@@ -735,11 +735,10 @@ def call_openai_api(prompt):
     try:
         client = openai.OpenAI(api_key=settings.OPENAI_API_KEY)
         response = client.chat.completions.create(
-            model="gpt-3.5-turbo",
+            model="gpt-6-luna",
             messages=[{"role": "user", "content": prompt}],
-            max_tokens=512,
-            temperature=0.7,
-            top_p=0.7,
+            reasoning_effort="none",
+            max_completion_tokens=512,
         )
         model_output = response.choices[0].message.content
         return model_output

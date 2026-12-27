@@ -27,7 +27,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-0^zl0ab!h!wfy8&$%37tf+#j@4ej62ed-r#_i(4u#kp++bzb&g')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv('DJANGO_DEBUG', 'False').lower() == 'true'
+# Never on Vercel, whatever DJANGO_DEBUG says there: it shows code and settings on error pages.
+DEBUG = os.getenv('DJANGO_DEBUG', 'False').lower() == 'true' and not os.getenv('VERCEL')
 
 ALLOWED_HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 # For Vercel deployment, allow all vercel.app subdomains
