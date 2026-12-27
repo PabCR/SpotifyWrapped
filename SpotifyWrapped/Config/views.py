@@ -486,7 +486,10 @@ def previous_wrap(request):
                     'limit': 1
                 }
                 headers = {'Authorization': f'Bearer {access_token}'}
-                response = requests.get(search_url, headers=headers, params=params, timeout=SPOTIFY_TIMEOUT)
+                try:
+                    response = requests.get(search_url, headers=headers, params=params, timeout=SPOTIFY_TIMEOUT)
+                except requests.RequestException:
+                    return None  # show the saved wrap without this image
                 if response.status_code == 200:
                     results = response.json()
                     items = results.get(f'{type}s', {}).get('items', [])
