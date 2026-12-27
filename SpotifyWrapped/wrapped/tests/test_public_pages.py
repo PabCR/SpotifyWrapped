@@ -15,3 +15,8 @@ class PublicPageTests(TestCase):
     def test_home_redirects_without_spotify_login(self):
         response = self.client.get(reverse("home"))
         self.assertRedirects(response, reverse("prelogin"))
+
+    def test_callback_rejects_a_login_not_started_here(self):
+        response = self.client.get(reverse("callback"), {"code": "x", "state": "y"})
+        self.assertRedirects(response, reverse("prelogin"))
+        self.assertNotIn("access_token", self.client.session)
