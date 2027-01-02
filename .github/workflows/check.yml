@@ -29,7 +29,10 @@ jobs:
       - name: Django system check
         run: python manage.py check
       - name: Tests
+        # Debug mode here only, so the test client is not redirected to https.
         run: python manage.py test SpotifyWrapped.wrapped.tests.test_public_pages
+        env:
+          DJANGO_DEBUG: "true"
 
   automerge:
     name: Merge small dependency updates
