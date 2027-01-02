@@ -69,6 +69,7 @@
             padding: 10px 20px;
             z-index: 1000;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-sizing: border-box; /* keeps the last button inside the screen */
         }
 
         .persistent-header .left-buttons,
@@ -209,7 +210,7 @@
 </head>
 <body>
     <!-- CSRF Token for AJAX requests -->
-    <input type="hidden" name="csrfmiddlewaretoken" value="kNYZBLXyRPOvdMaZniaU7X2Jeu9Ozn3BIAWiu1EqAuziBzv6j7WNU9gnYgFulYUi">
+    <input type="hidden" name="csrfmiddlewaretoken" value="wVruvOgWW6BgZ58kh5f70JWlcrJs8XJekumkCl0X5bqNsYdAdgdksuY4kvhDATXo">
     
     <div class="persistent-header">
         <div class="left-buttons">
@@ -235,7 +236,7 @@
                     <div class="actions">
                         <a href="/previous_wrap/?wrapped_id=1">Replay Wrapped</a>
                         <form action="/delete_wrapped/1/" method="POST" class="delete-form" onsubmit="return confirm('Are you sure you want to delete this Wrapped?');">
-                            <input type="hidden" name="csrfmiddlewaretoken" value="kNYZBLXyRPOvdMaZniaU7X2Jeu9Ozn3BIAWiu1EqAuziBzv6j7WNU9gnYgFulYUi">
+                            <input type="hidden" name="csrfmiddlewaretoken" value="wVruvOgWW6BgZ58kh5f70JWlcrJs8XJekumkCl0X5bqNsYdAdgdksuY4kvhDATXo">
                             <button type="submit">Delete</button>
                         </form>
                     </div>
@@ -248,7 +249,7 @@
                     <div class="actions">
                         <a href="/previous_wrap/?wrapped_id=2">Replay Wrapped</a>
                         <form action="/delete_wrapped/2/" method="POST" class="delete-form" onsubmit="return confirm('Are you sure you want to delete this Wrapped?');">
-                            <input type="hidden" name="csrfmiddlewaretoken" value="kNYZBLXyRPOvdMaZniaU7X2Jeu9Ozn3BIAWiu1EqAuziBzv6j7WNU9gnYgFulYUi">
+                            <input type="hidden" name="csrfmiddlewaretoken" value="wVruvOgWW6BgZ58kh5f70JWlcrJs8XJekumkCl0X5bqNsYdAdgdksuY4kvhDATXo">
                             <button type="submit">Delete</button>
                         </form>
                     </div>
