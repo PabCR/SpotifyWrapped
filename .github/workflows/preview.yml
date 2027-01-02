@@ -1,0 +1,48 @@
+name: Preview pictures
+
+# Scratch branch only. Runs the same check as main, then renders every screen
+# with invented sample data, before and after, so the change can be looked at.
+on:
+  push:
+    branches: [chore/upkeep-2027-01-01]
+    paths-ignore:
+      - "preview/before/**"
+      - "preview/after/**"
+      - "preview/static/**"
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    name: Check and render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Django system check
+        run: python manage.py check
+      - name: Tests
+        run: python manage.py test SpotifyWrapped.wrapped.tests.test_public_pages
+        env:
+          DJANGO_DEBUG: "true"
+      - name: Render after
+        run: python preview/render.py --root . --out preview/after
+      - name: Render before
+        run: |
+          git worktree add /tmp/before origin/main
+          python preview/render.py --root /tmp/before --out "$GITHUB_WORKSPACE/preview/before"
+      - name: Save the rendered pages on this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add preview
+          git diff --cached --quiet || git commit -m "Render the preview pages"
+          git push
