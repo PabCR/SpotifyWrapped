@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us</title>
+    <style>
+        /* Theme Variables */
+        :root {
+            --background-color: #ffffff;
+            --text-color: #000000;
+            --card-background: #f9f9f9;
+            --highlight-color: #117a37; /* darker green so headings read on a light background */
+            --btn-text: #121212; /* dark text reads on the green button, white does not */
+            --btn-background: #1DB954;
+            --btn-hover: #1ED760;
+        }
+
+        [data-theme="dark"] {
+            --background-color: #121212;
+            --text-color: #ffffff;
+            --card-background: #181818;
+            --highlight-color: #1DB954;
+            --btn-text: #121212;
+            --btn-background: #1DB954;
+            --btn-hover: #1ED760;
+        }
+
+        [data-theme="christmas"] {
+            --background-color: #fffbf2; /* Primary background */
+            --card-background: #f8e7e0; /* Secondary background */
+            --text-color: #064420; /* Primary text */
+            --highlight-color: #800000; /* Secondary text */
+            --btn-background: #b22222; /* Accent color */
+            --btn-hover: #cc3333; /* Slightly lighter accent for hover */
+            --btn-text: #ffffff;
+            --overlay-background: rgba(255, 255, 255, 0.9); /* Background overlay */
+        }
+
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center; /* Center vertically */
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--highlight-color);
+            margin-bottom: 1rem;
+        }
+
+        p {
+            text-align: center;
+            font-size: 1rem;
+            color: var(--text-color);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Card Grid */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1.5rem;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        /* Individual Card */
+        .card {
+            background-color: var(--card-background);
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 250px;
+            height: 150px;
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--highlight-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .card p {
+            font-size: 0.9rem;
+            color: var(--text-color);
+            margin: 0.3rem 0;
+            line-height: 1.2;
+        }
+
+        /* Back Button */
+        .back-button {
+            background-color: var(--btn-background);
+            color: var(--btn-text);
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            display: inline-block;
+            margin-top: 1rem;
+        }
+
+        .back-button:hover {
+            background-color: var(--btn-hover);
+        }
+
+        .back-button:focus-visible {
+            outline: 3px solid var(--text-color);
+            outline-offset: 3px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .card-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Contact Our Team</h1>
+    <p>The team behind this project.</p>
+
+    <div class="card-grid">
+        <div class="card">
+            <h2>Akshar Ravichandran</h2>
+            <p>Role: Project Manager</p>
+        </div>
+        <div class="card">
+            <h2>Rick Berglund</h2>
+            <p>Role: Backend Engineer</p>
+        </div>
+        <div class="card">
+            <h2>Samuel Ling</h2>
+            <p>Role: Frontend Engineer</p>
+        </div>
+        <div class="card">
+            <h2>Pablo Alvarez Barboza</h2>
+            <p>Role: Full-Stack Engineer</p>
+        </div>
+        <div class="card">
+            <h2>Eric Guenoun</h2>
+            <p>Role: Backend Engineer</p>
+        </div>
+    </div>
+
+    <a href="/" class="back-button">Back to Home</a>
+
+    <script>
+        /**
+         * Sets the website's theme on page load based on saved preferences or system settings.
+         * 
+         * - If a theme is saved in `localStorage`, it applies that theme.
+         * - If no theme is saved, it defaults to 'dark' if the user's system prefers dark mode.
+         * - Defaults to 'light' if no preference is set or saved.
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+            if (savedTheme === 'christmas') {
+                document.documentElement.setAttribute('data-theme', 'christmas');
+            } else if (savedTheme === 'dark' || (!savedTheme && prefersDarkMode)) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        });
+    </script>
+</body>
+</html>

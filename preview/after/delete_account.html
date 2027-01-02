@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Account</title>
+    <style>
+        /* Base styles (dark mode by default) */
+        :root {
+            --bg-primary: #121212;
+            --bg-secondary: #181818;
+            --text-primary: #ffffff;
+            --text-secondary: #b3b3b3;
+            --accent-color: #1DB954;
+            --on-accent: #121212; /* text on the green: dark reads, white does not */
+            --accent-hover: #1aa34a;
+            --bg-overlay: rgba(18, 18, 18, 0.7);
+        }
+
+        /* Light mode styles */
+        :root.light-mode {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f4f4f4;
+            --text-primary: #121212;
+            --text-secondary: #666666;
+            --accent-color: #1DB954;
+            --on-accent: #121212;
+            --accent-hover: #1aa34a;
+            --bg-overlay: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Christmas theme styles */
+        :root.christmas-mode {
+            --bg-primary: #fffbf2;
+            --bg-secondary: #f8e7e0;
+            --text-primary: #064420;
+            --text-secondary: #800000;
+            --accent-color: #b22222;
+            --on-accent: #ffffff;
+            --accent-hover: #8f1b1b;
+            --bg-overlay: rgba(255, 255, 255, 0.9);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        header {
+            background-color: var(--accent-color);
+            color: var(--on-accent);
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2em;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: calc(100vh - 80px);
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container h2 {
+            font-size: 2.5em;
+            margin-top: 0.67em;
+            margin-bottom: 20px;
+        }
+
+        .container p {
+            font-size: 1.2em;
+            margin-bottom: 40px;
+        }
+
+        .container form {
+            margin-bottom: 20px;
+        }
+
+        .container button {
+            background-color: #c53030; /* dark enough for white text */
+            color: #ffffff;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1em;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .container button:hover {
+            background-color: #a82727;
+        }
+
+        .container a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-size: 1em;
+        }
+
+        .container a:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            background-color: var(--accent-color);
+            padding: 20px;
+            text-align: center;
+            color: var(--on-accent);
+        }
+
+        footer a {
+            color: var(--on-accent);
+            margin: 0 10px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        /* Keyboard focus */
+        :focus-visible {
+            outline: 3px solid var(--text-primary);
+            outline-offset: 3px;
+        }
+
+        footer :focus-visible {
+            outline-color: var(--on-accent);
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .container h2 {
+                font-size: 2em;
+            }
+
+            .container p {
+                font-size: 1em;
+                margin-bottom: 20px;
+            }
+
+            .container button {
+                padding: 12px 25px;
+                font-size: 0.9em;
+            }
+
+            footer {
+                padding: 15px;
+            }
+
+            footer a {
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <h1>Delete Account</h1>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <h2>Are You Sure?</h2>
+        <p>Deleting your account is permanent and cannot be undone.</p>
+        <form method="POST">
+            <input type="hidden" name="csrfmiddlewaretoken" value="sOJuOjQuUruuw8NuyxjrbMu3gAP0kGObQBHNHzxmD6fhUV8Bum5kYYIH0mlG6hFS">
+            <button type="submit">Delete My Account</button>
+        </form>
+        <a href="/">Cancel</a>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>Share your Wrapped on social media!</p>
+        <a href="#">Facebook</a> |
+        <a href="#">Twitter</a> |
+        <a href="#">Instagram</a>
+    </footer>
+
+    <script>
+        /**
+         * Applies the appropriate theme on page load based on user preferences or system settings.
+         *
+         * - If a theme is saved in `localStorage`, it applies the saved theme.
+         * - If no theme is saved, it applies 'dark' if the system prefers dark mode.
+         * - Defaults to 'light' if no preference is saved or detected.
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+            // Determine and apply theme
+            if (savedTheme === 'christmas') {
+                document.documentElement.classList.add('christmas-mode');
+            } else if (savedTheme === 'dark' || (!savedTheme && prefersDarkMode)) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        });
+    </script>
+
+</body>
+</html>

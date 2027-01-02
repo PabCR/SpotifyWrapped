@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify Wrapped 2024</title>
+    <style>
+        /* Base styles (dark mode by default) */
+        :root {
+            --bg-primary: #0D0D0D;
+            --bg-secondary: #1A1A1A;
+            --text-primary: #FFFFFF;
+            --text-secondary: #B3B3B3;
+            --accent-color: #1DB954;
+            --font-primary: 'Poppins', sans-serif;
+        }
+
+        /* Light mode styles */
+        :root.light-mode {
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F4F4F4;
+            --text-primary: #0D0D0D;
+            --text-secondary: #666666;
+            --accent-color: #1DB954;
+        }
+
+        /* Christmas theme styles */
+        :root.christmas-mode {
+            --bg-primary: #FFF5F5;
+            --bg-secondary: #FFE3E3;
+            --text-primary: #0D0D0D;
+            --text-secondary: #800000;
+            --accent-color: #B22222;
+        }
+
+        /* Global Styles */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap');
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            font-family: var(--font-primary);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100%;
+            width: 100%;
+        }
+
+        /* Slide Container */
+        .slides {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+        }
+
+        /* Persistent Header */
+        .persistent-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: var(--bg-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            z-index: 1000;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            flex-wrap: wrap;
+        }
+
+        .persistent-header .left-buttons,
+        .persistent-header .right-buttons {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .persistent-header button {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: color 0.3s;
+            padding: 5px;
+        }
+
+        .persistent-header button:hover {
+            color: var(--accent-color);
+        }
+
+        /* Slides */
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+        .slide-content {
+            max-width: 90%;
+            color: var(--text-primary);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+            word-wrap: break-word;
+        }
+
+        .slide h1 {
+            font-size: 3em;
+            margin: 0.2em 0;
+            animation: fadeInDown 1s forwards;
+        }
+
+        .slide h2 {
+            font-size: 2em;
+            margin: 0.2em 0;
+            font-weight: 300;
+            animation: fadeInUp 1s forwards;
+        }
+
+        .slide p, .slide ol, .slide button {
+            font-size: 1em;
+            margin: 0.5em 0;
+            animation: fadeIn 1.5s forwards;
+        }
+
+        /* Adjusted styles specifically for slide 6 */
+        #slide6 .slide-content {
+            max-width: 90%;
+        }
+
+        #slide6 h1, #slide6 h2, #slide6 p {
+            font-size: 1.5em;
+            line-height: 1.5;
+        }
+
+        /* Adjusted styles specifically for slide 5 */
+        #slide5 .slide-content {
+            max-width: 100%;
+            padding: 10px;
+        }
+
+        #slide5 .song-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-direction: row;
+            justify-content: center;
+        }
+
+        #slide5 .song-image {
+            width: 80px;
+            height: 80px;
+            flex-shrink: 0;
+        }
+
+        #slide5 .song-details {
+            margin-left: 15px;
+            text-align: left;
+            flex-grow: 1;
+        }
+
+        #slide5 .song-title {
+            font-size: 1.2em;
+            margin: 0;
+        }
+
+        #slide5 .song-artist {
+            font-size: 1em;
+            margin: 0;
+            color: var(--text-secondary);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 5px;
+            background-color: var(--accent-color);
+            animation: progress 10s linear infinite;
+        }
+
+        @keyframes progress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        /* Controls */
+        .controls {
+            position: fixed;
+            top: 50%;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+            z-index: 1000;
+            transform: translateY(-50%);
+        }
+
+        .controls button {
+            background: rgba(0, 0, 0, 0.5);
+            border: none;
+            color: var(--text-primary);
+            font-size: 2em;
+            cursor: pointer;
+            pointer-events: all;
+            padding: 10px 15px;
+            transition: background 0.3s;
+            border-radius: 50%;
+        }
+
+        .controls button:hover {
+            background: var(--accent-color);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Responsive Text */
+        @media (max-width: 1024px) {
+            .slide h1 {
+                font-size: 2.5em;
+            }
+
+            .slide h2 {
+                font-size: 1.8em;
+            }
+
+            .slide p, .slide ol, .slide button {
+                font-size: 0.9em;
+            }
+
+            #slide6 h1, #slide6 h2, #slide6 p {
+                font-size: 1.2em;
+            }
+
+            #slide5 .song-container {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            #slide5 .song-details {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .slide h1 {
+                font-size: 2em;
+            }
+
+            .slide h2 {
+                font-size: 1.5em;
+            }
+
+            .slide p, .slide ol, .slide button {
+                font-size: 0.8em;
+            }
+
+            #slide6 h1, #slide6 h2, #slide6 p {
+                font-size: 1em;
+            }
+
+            #slide5 .song-image {
+                width: 60px;
+                height: 60px;
+            }
+
+            #slide5 .song-details {
+                margin-left: 0;
+                margin-top: 5px;
+            }
+
+            .persistent-header {
+                padding: 10px;
+            }
+
+            .persistent-header .left-buttons,
+            .persistent-header .right-buttons {
+                gap: 10px;
+            }
+
+            .controls button {
+                font-size: 1.5em;
+                padding: 8px 12px;
+            }
+
+            /* Ensure slides are scrollable on mobile */
+            .slide {
+                overflow-y: auto;
+            }
+        }
+
+        /* Background Images */
+        #slide1 {
+            background-image: url('/static/wrapped/images/slide1.jpg');
+        }
+
+        #slide2 {
+            background-image: url('/static/wrapped/images/slide2.jpeg');
+        }
+
+        #slide3 {
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3YjJmZjciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmMTA3YTMiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlA8L3RleHQ+PC9zdmc+');
+        }
+
+        #slide4 {
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNjYjJkM2UiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjQ3M2EiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk08L3RleHQ+PC9zdmc+');
+        }
+
+        #slide5 {
+            background-image: url('/static/wrapped/images/slide5.jpg');
+        }
+
+        #slide6 {
+            background-image: url('/static/wrapped/images/slide6.jpg');
+        }
+
+        #slide7 {
+            background-image: url('/static/wrapped/images/slide7.jpg');
+        }
+
+        #slide8 {
+            background-image: url('/static/wrapped/images/slide8.jpg');
+        }
+
+        /* Overlay */
+        .slide::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(13, 13, 13, 0.6);
+            z-index: 1;
+        }
+
+        .slide-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Button Styles */
+        .slide button {
+            background: var(--accent-color);
+            border: none;
+            color: var(--text-primary);
+            padding: 10px 20px;
+            font-size: 1em;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: background 0.3s;
+        }
+
+        .slide button:hover {
+            background: #17a44b;
+        }
+
+        /* Spotify Logo Animation */
+        .spotify-logo {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            top: 20px;
+            left: 20px;
+            z-index: 2;
+            animation: spin 20s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Custom List Styles */
+        ol {
+            list-style: none;
+            padding: 0;
+            counter-reset: li;
+        }
+
+        ol li {
+            font-size: 1.2em;
+            margin: 0.5em 0;
+            position: relative;
+            padding-left: 30px;
+            text-align: left;
+            animation: fadeIn 1.5s forwards;
+        }
+
+        ol li::before {
+            content: counter(li);
+            counter-increment: li;
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-size: 1em;
+            background: var(--accent-color);
+            color: var(--text-primary);
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 25px;
+        }
+
+        /* Remove numbers from list items on slide 2 */
+        #slide2 ol {
+            counter-reset: none;
+        }
+
+        #slide2 ol li {
+            padding-left: 0;
+        }
+
+        #slide2 ol li::before {
+            content: none;
+        }
+
+        /* Additional Styles for Artists and Songs */
+        .artist-image, .song-image {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 20px;
+            border: 5px solid var(--accent-color);
+            animation: fadeIn 1.5s forwards;
+        }
+
+        /* Hide Overflow on Slides */
+        .slide {
+            overflow: hidden;
+        }
+
+    </style>
+</head>
+<body>
+    <!-- CSRF Token for AJAX requests -->
+    <input type="hidden" name="csrfmiddlewaretoken" value="6AMlxFIWCHuCznZ5Au3YbUtj7ft2683mnoRGOk2jZHVIOLKzjUm4BYN0ix3jm4ft">
+    
+    <div class="slides">
+        <!-- Persistent Header -->
+        <div class="persistent-header">
+            <div class="left-buttons">
+                <button class="return-home" onclick="location.href='/'" title="Return to Home">🏠</button>
+                <button class="save-wrapped" onclick="saveWrapped()" title="Save Wrapped">💾</button>
+            </div>
+            <div class="right-buttons">
+                <button onclick="toggleTheme('dark')" title="Dark Mode">🌙</button>
+                <button onclick="toggleTheme('light')" title="Light Mode">☀️</button>
+                <button onclick="toggleTheme('christmas')" title="Christmas Mode">🎄</button>
+            </div>
+        </div>
+
+        <!-- Slides -->
+
+        <!-- Slide 1: Welcome -->
+        <div class="slide active" id="slide1">
+            <div class="slide-content">
+                <h1>Welcome!</h1>
+                <h2>Let's take a look at your year in music.</h2>
+            </div>
+            <div class="progress-bar"></div>
+        </div>
+
+        <!-- Slide 2: Top Genres -->
+        <div class="slide" id="slide2">
+            <div class="slide-content">
+                <h2>Your Top Genres</h2>
+                <ol>
+                    
+                    <li>indie pop</li>
+                    
+                    <li>dream pop</li>
+                    
+                    <li>neo soul</li>
+                    
+                    <li>synthwave</li>
+                    
+                    <li>folk</li>
+                    
+                </ol>
+            </div>
+            <div class="progress-bar"></div>
+        </div>
+
+        <!-- Slide 3: Top Artist -->
+        <div class="slide" id="slide3" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3YjJmZjciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmMTA3YTMiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlA8L3RleHQ+PC9zdmc+'); background-size: cover; background-position: center;">
+            <div class="slide-content">
+                
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3YjJmZjciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmMTA3YTMiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlA8L3RleHQ+PC9zdmc+" alt="Paper Lanterns" class="artist-image">
+                
+                <h2>Your Top Artist</h2>
+                <h1>Paper Lanterns</h1>
+            </div>
+            <div class="progress-bar"></div>
+        </div>
+
+        <!-- Slide 4: Top Song -->
+        <div class="slide" id="slide4" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNjYjJkM2UiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjQ3M2EiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk08L3RleHQ+PC9zdmc+'); background-size: cover; background-position: center;">
+            <div class="slide-content">
+                
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNjYjJkM2UiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjQ3M2EiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk08L3RleHQ+PC9zdmc+" alt="Streetlight Summer" class="artist-image">
+                
+                <h2>Your Top Song</h2>
+                <h1>Streetlight Summer</h1>
+            </div>
+            <div class="progress-bar"></div>
+        </div>
+
+        <!-- Slide 5: Top Songs -->
+        <div class="slide" id="slide5">
+            <div class="slide-content">
+                <h2>Your Top Songs</h2>
+                
+                <div class="song-container">
+                    
+                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNjYjJkM2UiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjQ3M2EiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk08L3RleHQ+PC9zdmc+" alt="Streetlight Summer" class="song-image">
+                    
+                    <div class="song-details">
+                        <p class="song-title">Streetlight Summer</p>
+                        <p class="song-artist">
+                            
+                                Paper Lanterns
+                            
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="song-container">
+                    
+                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxMTk5OGUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzOGVmN2QiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlQ8L3RleHQ+PC9zdmc+" alt="Glass Ocean" class="song-image">
+                    
+                    <div class="song-details">
+                        <p class="song-title">Glass Ocean</p>
+                        <p class="song-artist">
+                            
+                                Northbound Static
+                            
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="song-container">
+                    
+                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjkzMGYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmY5NWIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlY8L3RleHQ+PC9zdmc+" alt="Low Tide Letters" class="song-image">
+                    
+                    <div class="song-details">
+                        <p class="song-title">Low Tide Letters</p>
+                        <p class="song-artist">
+                            
+                                Velvet Harbor
+                            
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="song-container">
+                    
+                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMwMDYxZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM2MGVmZmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk48L3RleHQ+PC9zdmc+" alt="Second Sunrise" class="song-image">
+                    
+                    <div class="song-details">
+                        <p class="song-title">Second Sunrise</p>
+                        <p class="song-artist">
+                            
+                                The Quiet Arcade
+                            
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="song-container">
+                    
+                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3YjJmZjciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmMTA3YTMiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlA8L3RleHQ+PC9zdmc+" alt="Borrowed Maps" class="song-image">
+                    
+                    <div class="song-details">
+                        <p class="song-title">Borrowed Maps</p>
+                        <p class="song-artist">
+                            
+                                Marigold Run
+                            
+                        </p>
+                    </div>
+                </div>
+                
+            </div>
+            <div class="progress-bar"></div>
+        </div>
+
+        <!-- Slide 6: Listening Personality -->
+        <div class="slide" id="slide6">
+            <div class="slide-content">
+                <h2>Your Listening Personality</h2>
+                <h1>You chase warm melodies and late-night drives.</h1>
+            </div>
+            <div class="progress-bar"></div>
+        </div>
+
+        <!-- Slide 7: Fun Commentary -->
+        <div class="slide" id="slide7">
+            <div class="slide-content">
+                <h2>Fun Fact</h2>
+                <h1>Five songs, zero skips. Your queue has better taste than most playlists.</h1>
+            </div>
+            <div class="progress-bar"></div>
+        </div>
+
+        <!-- Slide 8: Summary or Thank You -->
+        <div class="slide" id="slide8">
+            <div class="slide-content">
+                <h2>Thank You for Listening!</h2>
+                <p>
+                    You've explored your top genres, artists, songs, and more. Thanks for making 2024 an amazing year in music!
+                </p>
+                <h3>Want to share your Wrapped?</h3>
+                <button onclick="shareWrapped()">Share on Social Media</button>
+            </div>
+            <div class="progress-bar"></div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button onclick="prevSlide()">❮</button>
+            <button onclick="nextSlide()">❯</button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Stores the ID of the saved Wrapped data.
+         * @type {number|null}
+         */
+        let savedWrappedId = null; // Variable to store the saved Wrapped's ID
+
+        /**
+         * Manages slide transitions for a slideshow.
+         * - Slides change every 10 seconds by default.
+         */
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const slideInterval = 10000; // 10 seconds per slide
+        let slideTimer;
+
+        /**
+         * Displays a specific slide based on its index.
+         *
+         * @param {number} index - The index of the slide to display.
+         */
+        function showSlide(index) {
+            slides.forEach((slide, idx) => {
+                slide.classList.remove('active');
+                if (idx === index) {
+                    slide.classList.add('active');
+                }
+            });
+        }
+
+        /**
+         * Moves to the next slide in the slideshow.
+         */
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % slides.length;
+            showSlide(currentSlide);
+        }
+
+        /**
+         * Moves to the previous slide in the slideshow.
+         */
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+            showSlide(currentSlide);
+        }
+
+        /**
+         * Starts the slideshow with automatic transitions.
+         */
+        function startSlideShow() {
+            slideTimer = setInterval(nextSlide, slideInterval);
+        }
+
+        // Start the slideshow
+        startSlideShow();
+
+        /**
+         * Toggles the website's theme.
+         *
+         * - Removes any existing theme-related classes.
+         * - Applies the selected theme and stores it in `localStorage`.
+         *
+         * @param {string} theme - The name of the theme ('light', 'christmas', or 'dark').
+         */
+        function toggleTheme(theme) {
+            // Remove all theme-related classes
+            document.documentElement.classList.remove('light-mode', 'christmas-mode');
+
+            // Apply the selected theme
+            if (theme === 'light') {
+                document.documentElement.classList.add('light-mode');
+            } else if (theme === 'christmas') {
+                document.documentElement.classList.add('christmas-mode');
+            }
+
+            // Save the selected theme in localStorage
+            localStorage.setItem('theme', theme);
+        }
+
+        /**
+         * Applies the saved theme preference on page load.
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'dark'; // Default to dark
+            if (savedTheme === 'dark') {
+                // No class needed for dark theme
+            } else if (savedTheme === 'light') {
+                document.documentElement.classList.add('light-mode');
+            } else if (savedTheme === 'christmas') {
+                document.documentElement.classList.add('christmas-mode');
+            }
+        });
+
+        /**
+         * Retrieves a cookie value by name.
+         *
+         * @param {string} name - The name of the cookie to retrieve.
+         * @returns {string|null} The cookie value or `null` if not found.
+         */
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let cookie of cookies) {
+                    cookie = cookie.trim();
+                    // Does this cookie string begin with the name we want?
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        /**
+         * Saves the user's Wrapped data to the server.
+         * Uses the CSRF token for secure POST requests.
+         */
+        function saveWrapped() {
+            // Prepare the data to send
+            const data = {
+                total_minutes: 18,
+                top_genres: [
+                    
+                    { name: "indie pop" },
+                    
+                    { name: "dream pop" },
+                    
+                    { name: "neo soul" },
+                    
+                    { name: "synthwave" },
+                    
+                    { name: "folk" }
+                    
+                ],
+                top_artists: [
+                    
+                    { 
+                        name: "Paper Lanterns",
+                        profile_image_url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3YjJmZjciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmMTA3YTMiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlA8L3RleHQ+PC9zdmc+"
+                    },
+                    
+                    { 
+                        name: "Northbound Static",
+                        profile_image_url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMwMDYxZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM2MGVmZmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk48L3RleHQ+PC9zdmc+"
+                    },
+                    
+                    { 
+                        name: "Velvet Harbor",
+                        profile_image_url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjkzMGYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmY5NWIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlY8L3RleHQ+PC9zdmc+"
+                    },
+                    
+                    { 
+                        name: "The Quiet Arcade",
+                        profile_image_url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxMTk5OGUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzOGVmN2QiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlQ8L3RleHQ+PC9zdmc+"
+                    },
+                    
+                    { 
+                        name: "Marigold Run",
+                        profile_image_url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNjYjJkM2UiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjQ3M2EiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk08L3RleHQ+PC9zdmc+"
+                    }
+                    
+                ],
+                top_tracks: [
+                    
+                    {
+                        name: "Streetlight Summer",
+                        album_image_url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNjYjJkM2UiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjQ3M2EiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk08L3RleHQ+PC9zdmc+",
+                        artists: [
+                            
+                            { name: "Paper Lanterns", profile_image_url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3YjJmZjciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmMTA3YTMiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlA8L3RleHQ+PC9zdmc+" }
+                            
+                        ]
+                    },
+                    
+                    {
+                        name: "Glass Ocean",
+                        album_image_url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxMTk5OGUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzOGVmN2QiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlQ8L3RleHQ+PC9zdmc+",
+                        artists: [
+                            
+                            { name: "Northbound Static", profile_image_url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMwMDYxZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM2MGVmZmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk48L3RleHQ+PC9zdmc+" }
+                            
+                        ]
+                    },
+                    
+                    {
+                        name: "Low Tide Letters",
+                        album_image_url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjkzMGYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmY5NWIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlY8L3RleHQ+PC9zdmc+",
+                        artists: [
+                            
+                            { name: "Velvet Harbor", profile_image_url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjkzMGYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmY5NWIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlY8L3RleHQ+PC9zdmc+" }
+                            
+                        ]
+                    },
+                    
+                    {
+                        name: "Second Sunrise",
+                        album_image_url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMwMDYxZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM2MGVmZmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk48L3RleHQ+PC9zdmc+",
+                        artists: [
+                            
+                            { name: "The Quiet Arcade", profile_image_url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxMTk5OGUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzOGVmN2QiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlQ8L3RleHQ+PC9zdmc+" }
+                            
+                        ]
+                    },
+                    
+                    {
+                        name: "Borrowed Maps",
+                        album_image_url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3YjJmZjciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmMTA3YTMiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlA8L3RleHQ+PC9zdmc+",
+                        artists: [
+                            
+                            { name: "Marigold Run", profile_image_url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNjYjJkM2UiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjQ3M2EiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk08L3RleHQ+PC9zdmc+" }
+                            
+                        ]
+                    }
+                    
+                ],
+                listening_personality: "You chase warm melodies and late\u002Dnight drives.",
+                personality_description: "Five songs, zero skips. Your queue has better taste than most playlists.",
+                time_range: "medium_term",
+                length: 5,
+            };
+
+            // Get CSRF token from the hidden input field or cookie
+            const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value || getCookie('csrftoken');
+
+            fetch("/save-wrapped/", {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data),
+            })
+                .then((response) => {
+                    if (response.ok) {
+                        return response.json();
+                    } else {
+                        return response.json().then((data) => {
+                            throw new Error(data.error || 'Failed to save your Wrapped.');
+                        });
+                    }
+                })
+                .then((data) => {
+                    alert('Your Wrapped has been saved!');
+                    savedWrappedId = data.wrapped_id; // Store the Wrapped ID
+                })
+                .catch((error) => {
+                    console.error('Error:', error);
+                    alert(error.message || 'An error occurred while saving your Wrapped.');
+                });
+        }
+
+       /**
+         * Shares the user's Wrapped data via native or fallback methods.
+         */
+        function shareWrapped() {
+            if (!savedWrappedId) {
+                alert('Please save your Wrapped first by clicking the 💾 button.');
+                return;
+            }
+
+            // Construct the shareable URL
+            const shareUrl = `${window.location.origin}/wrapped_page/?wrapped_id=${savedWrappedId}`;
+            
+            // Prepare the share text
+            const shareText = `I just checked out my Spotify Wrapped! 🎶
+Top Artist: Paper Lanterns
+Top Song: Streetlight Summer
+Total Minutes Listened: 18 minutes
+Listening Personality: You chase warm melodies and late\u002Dnight drives.
+Time Range: last 6 months
+#SpotifyWrapped`;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'My Spotify Wrapped 2024',
+                    text: shareText,
+                    url: shareUrl,
+                })
+                .then(() => console.log('Share successful'))
+                .catch((error) => console.log('Share failed', error));
+            } else {
+                // Fallback to sharing via Twitter, Facebook, and LinkedIn
+                const encodedShareText = encodeURIComponent(shareText);
+                const twitterShareUrl = `https://twitter.com/intent/tweet?text=${encodedShareText}&url=${encodeURIComponent(shareUrl)}`;
+                const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodedShareText}`;
+                const linkedInShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
+
+                // Create a popup window for sharing options
+                const shareWindow = window.open('', 'Share Wrapped', 'width=600,height=400');
+                shareWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>Share Your Spotify Wrapped</title>
+                        <style>
+                            body {
+                                font-family: 'Poppins', sans-serif;
+                                text-align: center;
+                                padding: 20px;
+                                background-color: var(--bg-primary);
+                                color: var(--text-primary);
+                            }
+                            button {
+                                background: var(--accent-color);
+                                border: none;
+                                color: var(--text-primary);
+                                padding: 10px 20px;
+                                margin: 10px;
+                                border-radius: 5px;
+                                cursor: pointer;
+                                font-size: 1em;
+                                transition: background 0.3s;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                            }
+                            button:hover {
+                                background: #17a44b;
+                            }
+                            img {
+                                vertical-align: middle;
+                                margin-right: 8px;
+                                width: 20px;
+                                height: 20px;
+                            }
+                            .close-button {
+                                background: #555555;
+                            }
+                            .close-button:hover {
+                                background: #333333;
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>Share Your Spotify Wrapped</h2>
+                        <button onclick="window.open('${twitterShareUrl}', '_blank')">
+                            <img src="/static/wrapped/icons/twitter-icon.png" alt="Twitter">
+                            Share on Twitter
+                        </button><br>
+                        <button onclick="window.open('${facebookShareUrl}', '_blank')">
+                            <img src="/static/wrapped/icons/facebook-icon.png" alt="Facebook">
+                            Share on Facebook
+                        </button><br>
+                        <button onclick="window.open('${linkedInShareUrl}', '_blank')">
+                            <img src="/static/wrapped/icons/linkedin-icon.png" alt="LinkedIn">
+                            Share on LinkedIn
+                        </button><br>
+                        <button class="close-button" onclick="window.close()">Close</button>
+                    </body>
+                    </html>
+                `);
+                shareWindow.document.close();
+            }
+        }
+
+    </script>
+</body>
+</html>

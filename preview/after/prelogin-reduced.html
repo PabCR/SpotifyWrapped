@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to Wrapped</title>
+    <meta name="description" content="See your top Spotify artists, tracks and genres in your own Wrapped, any day of the year.">
+    <style>
+        /* Theme Variables */
+        :root {
+            --background-color: #ffffff;
+            --text-color: #000000;
+            --container-background: #f0f0f0;
+            --btn-background: #1DB954;
+            --btn-hover: #1ed760;
+            --btn-text: #121212; /* dark text reads on the green button, white does not */
+            --heading-color: #117a37; /* darker green so the heading reads on a light card */
+        }
+
+        [data-theme="dark"] {
+            --background-color: #121212;
+            --text-color: #ffffff;
+            --container-background: #181818;
+            --btn-background: #1DB954;
+            --btn-hover: #1ed760;
+            --heading-color: #1DB954;
+        }
+
+        :root.christmas-mode {
+            --background-color: #fffbf2;
+            --text-color: #006400;
+            --container-background: #f8e7e0;
+            --btn-background: #800000;
+            --btn-hover: #b22222;
+            --btn-text: #ffffff;
+            --heading-color: #800000;
+        }
+
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .spotify {
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            overflow: hidden;
+            animation: rotate 5s linear infinite;
+        }
+
+        .spotify img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .container {
+            text-align: center;
+            background-color: var(--container-background);
+            padding: 4rem;
+            width: 400px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.5);
+            z-index: 1;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--heading-color);
+            margin-bottom: 3rem;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            max-width: 250px;
+            padding: 1rem;
+            margin: 1.5rem auto;
+            background-color: var(--btn-background);
+            color: var(--btn-text);
+            border: none;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background-color: var(--btn-hover);
+        }
+
+        .btn:focus-visible {
+            outline: 3px solid var(--text-color);
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 768px) {
+            .spotify {
+                width: 180px;
+                height: 180px;
+            }
+
+            .container {
+                width: 90%;
+                padding: 3rem;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .btn {
+                font-size: 0.9rem;
+                padding: 1rem;
+            }
+        }
+
+        /* Reduce Motion: the logo sits still above the card instead of spinning and bouncing. */
+        @media all {
+            .spotify {
+                animation: none;
+                top: 4vh;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="spotify">
+        <img id="spotify-logo" src="https://i.imgur.com/4W3wJGh.png" alt="Spotify Logo">
+    </div>
+
+    <main class="container">
+        <h1>Welcome to Wrapped</h1>
+        <a href="/login/" class="btn">Login</a>
+    </main>
+
+    <script>
+        /**
+         * Applies the appropriate theme on page load based on user preferences or system settings.
+         *
+         * - Updates the `data-theme` attribute and applies specific classes to the document element.
+         * - Changes the Spotify logo based on the selected theme.
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const spotifyLogo = document.getElementById('spotify-logo');
+
+            // Determine and apply theme
+            if (savedTheme === 'christmas') {
+                document.documentElement.classList.add('christmas-mode');
+                spotifyLogo.src = "https://i.imgur.com/npCdVU7.png"; // Christmas Spotify logo
+            } else if (savedTheme === 'dark' || (!savedTheme && prefersDarkMode)) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                spotifyLogo.src = "https://i.imgur.com/4W3wJGh.png"; // Default dark theme logo
+            } else {
+                document.documentElement.setAttribute('data-theme', 'light');
+                spotifyLogo.src = "https://i.imgur.com/4W3wJGh.png"; // Default light theme logo
+            }
+        });
+
+        /**
+         * Animates the Spotify logo by bouncing it around the screen.
+         *
+         * - The logo changes direction when it hits the edge of the screen.
+         * - Position and speed of movement are updated on each frame.
+         */
+        const logo = document.querySelector('.spotify');
+        let xPos = 0;
+        let yPos = 0;
+        let xSpeed = 2;
+        let ySpeed = 2;
+
+        /**
+         * Continuously animates the Spotify logo, making it bounce within the viewport.
+         * Uses `requestAnimationFrame` for smooth animations.
+         */
+        function animateLogo() {
+            const logoWidth = logo.offsetWidth;
+            const logoHeight = logo.offsetHeight;
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+
+            xPos += xSpeed;
+            yPos += ySpeed;
+
+            if (xPos + logoWidth >= screenWidth || xPos <= 0) {
+                xSpeed *= -1;
+            }
+            if (yPos + logoHeight >= screenHeight || yPos <= 0) {
+                ySpeed *= -1;
+            }
+
+            logo.style.left = `${xPos}px`;
+            logo.style.top = `${yPos}px`;
+
+            requestAnimationFrame(animateLogo);
+        }
+        // Start the logo animation, unless the visitor asked their device to reduce motion.
+        const reduceMotion = true;
+        if (!reduceMotion) {
+            animateLogo();
+        }
+    </script>
+</body>
+</html>
+

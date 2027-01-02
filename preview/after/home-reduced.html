@@ -1,0 +1,626 @@
+<!-- templates/wrapped/home.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify Wrapped 2024</title>
+    <style>
+        /* Base styles (dark mode by default) */
+        :root {
+            --bg-primary: #121212;
+            --bg-secondary: #181818;
+            --text-primary: #ffffff;
+            --text-secondary: #b3b3b3;
+            --accent-color: #1DB954;
+            --on-accent: #121212; /* text on the green: dark reads, white does not */
+            --accent-hover: #1aa34a;
+            --bg-overlay: rgba(18, 18, 18, 0.7);
+        }
+
+        /* Light mode styles */
+        :root.light-mode {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f4f4f4;
+            --text-primary: #121212;
+            --text-secondary: #666666;
+            --accent-color: #1DB954;
+            --on-accent: #121212;
+            --accent-hover: #1aa34a;
+            --bg-overlay: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Christmas theme styles */
+        :root.christmas-mode {
+            --bg-primary: #fffbf2;
+            --bg-secondary: #f8e7e0;
+            --text-primary: #064420;
+            --text-secondary: #800000;
+            --accent-color: #b22222;
+            --on-accent: #ffffff;
+            --accent-hover: #8f1b1b;
+            --bg-overlay: rgba(255, 255, 255, 0.9);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        /* Header Styles */
+        header {
+    background-color: var(--accent-color);
+    color: var(--on-accent);
+    padding: 15px;
+    position: relative;
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.theme-icons {
+    display: flex;
+    gap: 10px;
+}
+
+header h1 {
+    flex-grow: 1;
+    text-align: center;
+    margin: 0;
+    font-size: 1.5em;
+}
+
+.settings-button {
+    background: none;
+    border: none;
+    font-size: 1.5em;
+    cursor: pointer;
+    margin-left: auto; 
+}
+
+        /* Main Content */
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* Form Section */
+        .form-section {
+            margin-bottom: 40px;
+        }
+
+        .form-section form {
+            display: inline-block;
+            text-align: left;
+            background-color: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .form-section label {
+            font-size: 1em;
+            margin-right: 10px;
+        }
+
+        .form-section select {
+            padding: 5px;
+            font-size: 1em;
+            margin-right: 10px;
+        }
+
+        .form-section button {
+            background-color: var(--accent-color);
+            color: var(--on-accent);
+            border: none;
+            padding: 10px 20px;
+            font-size: 1em;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .form-section button:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* Side by Side Layout */
+        .side-by-side {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .list-section {
+            width: 48%;
+            max-width: 600px;
+            background-color: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .list-section h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* Adjusted to display items side by side */
+        .list-section-items {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            width: 48%;
+            margin-bottom: 15px;
+        }
+
+        .list-item img {
+            width: 60px;
+            height: 60px;
+            border-radius: 5px;
+            margin-right: 15px;
+            object-fit: cover;
+        }
+
+        .list-item div h3 {
+            margin: 0;
+            font-size: 1em;
+            line-height: 1.4;
+        }
+
+        .list-item div p {
+            margin: 5px 0 0;
+            color: var(--text-secondary);
+            font-size: 0.9em;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--accent-color);
+            padding: 15px;
+            text-align: center;
+            color: var(--on-accent);
+        }
+
+        footer a {
+            color: var(--on-accent);
+            margin: 0 10px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        /* Theme Toggle Buttons */
+        .theme-icons button {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            padding: 0;
+            transition: transform 0.2s;
+        }
+
+        .theme-icons button:hover {
+            transform: scale(1.2);
+        }
+
+        /* Dropdown Styles */
+        .dropdown {
+            display: none;
+            position: absolute;
+            right: 15px;
+            top: 50px;
+            background-color: var(--bg-secondary);
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .dropdown.show {
+            display: block;
+            opacity: 1;
+        }
+
+        .dropdown-item {
+            padding: 10px 15px;
+            color: var(--text-primary);
+            text-decoration: none;
+            display: block;
+            text-align: left;
+        }
+
+        .dropdown-item:hover,
+        .dropdown-item:focus-visible {
+            background-color: var(--accent-color);
+            color: var(--on-accent);
+        }
+
+        /* Keyboard focus */
+        :focus-visible {
+            outline: 3px solid var(--text-primary);
+            outline-offset: 2px;
+        }
+
+        header :focus-visible,
+        footer :focus-visible {
+            outline-color: var(--on-accent);
+        }
+
+        .dropdown :focus-visible {
+            outline-color: var(--text-primary);
+            outline-offset: -3px;
+        }
+
+        /* Responsive Adjustments */
+    /* Side-by-side Sections */
+        .side-by-side {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .list-section {
+            flex: 1;
+            min-width: 280px;
+            max-width: 600px;
+            background-color: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .list-section-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+            text-align: left;
+        }
+
+        .list-item img {
+            width: 60px;
+            height: 60px;
+            border-radius: 5px;
+            margin-right: 15px;
+        }
+
+        .list-item div h3 {
+            margin: 0;
+            font-size: 1em;
+        }
+
+        .list-item div p {
+            margin: 5px 0 0;
+            color: var(--text-secondary);
+            font-size: 0.9em;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--accent-color);
+            padding: 15px;
+            text-align: center;
+            color: var(--on-accent);
+        }
+
+        footer a {
+            color: var(--on-accent);
+            text-decoration: none;
+            margin: 0 10px;
+        }
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .side-by-side {
+        flex-direction: column; /* Stacks sections vertically on smaller screens */
+        align-items: center;
+    }
+
+    .list-section {
+        width: 90%; /* Occupies most of the screen width on smaller devices */
+    }
+
+    .list-item {
+        width: 100%; /* Ensures full width for mobile view */            }
+        }
+
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+    <div class="header-content">
+        <div class="theme-icons">
+            <button type="button" onclick="toggleTheme('dark')" title="Dark Mode" aria-label="Dark mode" data-theme-choice="dark">🌙</button>
+            <button type="button" onclick="toggleTheme('light')" title="Light Mode" aria-label="Light mode" data-theme-choice="light">☀️</button>
+            <button type="button" onclick="toggleTheme('christmas')" title="Christmas Mode" aria-label="Christmas mode" data-theme-choice="christmas">🎄</button>
+        </div>
+        <h1>Your Spotify Wrapped 2024</h1>
+        <button type="button" class="settings-button" onclick="toggleDropdown()" title="Settings" aria-label="Settings" aria-haspopup="true" aria-expanded="false" aria-controls="settingsDropdown">⚙️</button>
+        <div class="dropdown" id="settingsDropdown">
+            <a class="dropdown-item" href="/logout/">Logout</a>
+            <a class="dropdown-item" href="/previous_wrap/">View Previous Wrap</a>
+            <a class="dropdown-item" href="/delete_account/">Delete Account</a>
+            <a class="dropdown-item" href="/profile/">Profile</a>
+        </div>
+    </div>
+</header>
+
+
+<main>
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h2>Welcome, Sample Listener!</h2>
+            <p>Here's your listening summary for the last 6 months.</p>
+        </div>
+    </section>
+
+    <!-- Time Range Selection -->
+    <section class="form-section">
+        <form id="generateWrappedForm" method="get" action="/">
+            <label for="time_range">Select time range:</label>
+            <select name="time_range" id="time_range">
+                <option value="short_term" >Last 4 Weeks</option>
+                <option value="medium_term" selected>Last 6 Months</option>
+                <option value="long_term" >All Time</option>
+            </select>
+            <label for="length">Top:</label>
+            <select name="length" id="length">
+                <option value="5" selected>5</option>
+                <option value="10" >10</option>
+                <option value="20" >20</option>
+            </select>
+            <!-- Update Button -->
+            <button type="submit">Update</button>
+            <!-- Generate Wrapped Button -->
+            <button type="button" onclick="redirectToWrappedPage()">Generate Wrapped</button>
+        </form>
+    </section>
+
+   <section class="center-container">
+    <div class="side-by-side">
+        <!-- Top Artists -->
+        <div class="list-section">
+            <h2>Top Artists</h2>
+            <div class="list-section-items">
+                
+                <div class="list-item">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3YjJmZjciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmMTA3YTMiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlA8L3RleHQ+PC9zdmc+" alt="Paper Lanterns">
+                    <div>
+                        <h3>Paper Lanterns</h3>
+                        <p>Genres: indie pop, dream pop</p>
+                    </div>
+                </div>
+                
+                <div class="list-item">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMwMDYxZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM2MGVmZmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk48L3RleHQ+PC9zdmc+" alt="Northbound Static">
+                    <div>
+                        <h3>Northbound Static</h3>
+                        <p>Genres: post-rock</p>
+                    </div>
+                </div>
+                
+                <div class="list-item">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjkzMGYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmY5NWIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlY8L3RleHQ+PC9zdmc+" alt="Velvet Harbor">
+                    <div>
+                        <h3>Velvet Harbor</h3>
+                        <p>Genres: neo soul, r&amp;b</p>
+                    </div>
+                </div>
+                
+                <div class="list-item">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxMTk5OGUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzOGVmN2QiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlQ8L3RleHQ+PC9zdmc+" alt="The Quiet Arcade">
+                    <div>
+                        <h3>The Quiet Arcade</h3>
+                        <p>Genres: synthwave</p>
+                    </div>
+                </div>
+                
+                <div class="list-item">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNjYjJkM2UiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjQ3M2EiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk08L3RleHQ+PC9zdmc+" alt="Marigold Run">
+                    <div>
+                        <h3>Marigold Run</h3>
+                        <p>Genres: folk, americana</p>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+
+        <!-- Top Tracks -->
+        <div class="list-section">
+            <h2>Top Tracks</h2>
+            <div class="list-section-items">
+                
+                <div class="list-item">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNjYjJkM2UiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjQ3M2EiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk08L3RleHQ+PC9zdmc+" alt="Streetlight Summer">
+                    <div>
+                        <h3>Streetlight Summer</h3>
+                        <p>Artist: Paper Lanterns</p>
+                    </div>
+                </div>
+                
+                <div class="list-item">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxMTk5OGUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzOGVmN2QiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlQ8L3RleHQ+PC9zdmc+" alt="Glass Ocean">
+                    <div>
+                        <h3>Glass Ocean</h3>
+                        <p>Artist: Northbound Static</p>
+                    </div>
+                </div>
+                
+                <div class="list-item">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjkzMGYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmY5NWIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlY8L3RleHQ+PC9zdmc+" alt="Low Tide Letters">
+                    <div>
+                        <h3>Low Tide Letters</h3>
+                        <p>Artist: Velvet Harbor</p>
+                    </div>
+                </div>
+                
+                <div class="list-item">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMwMDYxZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM2MGVmZmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk48L3RleHQ+PC9zdmc+" alt="Second Sunrise">
+                    <div>
+                        <h3>Second Sunrise</h3>
+                        <p>Artist: The Quiet Arcade</p>
+                    </div>
+                </div>
+                
+                <div class="list-item">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3YjJmZjciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmMTA3YTMiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE1MCIgeT0iMTc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iOTAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlA8L3RleHQ+PC9zdmc+" alt="Borrowed Maps">
+                    <div>
+                        <h3>Borrowed Maps</h3>
+                        <p>Artist: Marigold Run</p>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</section>
+</main>
+
+<!-- Footer -->
+<footer>
+   
+    <a href="https://sites.google.com/view/atlfoodfinder21/team">Contact Us</a>
+</footer>
+
+<script>
+    /**
+     * Toggles the website's theme based on the provided theme name.
+     * 
+     * @param {string} theme - The name of the theme to apply. Valid options are 'light', 'christmas', or 'dark'.
+     */
+    function toggleTheme(theme) {
+        // Remove all theme-related classes
+        document.documentElement.classList.remove('light-mode', 'christmas-mode');
+
+        // Apply the selected theme
+        if (theme === 'light') {
+            document.documentElement.classList.add('light-mode');
+        } else if (theme === 'christmas') {
+            document.documentElement.classList.add('christmas-mode');
+        }
+
+        // Save the selected theme in localStorage
+        localStorage.setItem('theme', theme);
+        markActiveTheme(theme);
+    }
+
+    /**
+     * Applies the saved theme preference on page load. Defaults to 'dark' if no preference is found.
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+        const savedTheme = localStorage.getItem('theme') || 'dark'; // Default to dark
+        markActiveTheme(savedTheme);
+        if (savedTheme === 'dark') {
+            // No class needed for dark theme
+        } else if (savedTheme === 'light') {
+            document.documentElement.classList.add('light-mode');
+        } else if (savedTheme === 'christmas') {
+            document.documentElement.classList.add('christmas-mode');
+        }
+    });
+
+    /**
+     * Toggles the visibility of the settings dropdown menu.
+     */
+    function toggleDropdown() {
+        const dropdown = document.getElementById('settingsDropdown');
+        setDropdownOpen(!dropdown.classList.contains('show'));
+    }
+
+    /**
+     * Opens or closes the settings menu and tells screen readers which state it is in.
+     *
+     * @param {boolean} open - Whether the menu should be open.
+     */
+    function setDropdownOpen(open) {
+        const dropdown = document.getElementById('settingsDropdown');
+        const button = document.querySelector('.settings-button');
+        dropdown.classList.toggle('show', open);
+        button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    /**
+     * Closes the settings menu on Escape and puts focus back on its button.
+     */
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') {
+            return;
+        }
+        const dropdown = document.getElementById('settingsDropdown');
+        if (dropdown && dropdown.classList.contains('show')) {
+            setDropdownOpen(false);
+            document.querySelector('.settings-button').focus();
+        }
+    });
+
+    /**
+     * Closes the dropdown menu if a click occurs outside of the menu.
+     * 
+     * @param {MouseEvent} event - The click event object.
+     */
+    window.onclick = function(event) {
+        if (!event.target.matches('.settings-button')) {
+            const dropdown = document.getElementById('settingsDropdown');
+            if (dropdown && dropdown.classList.contains('show')) {
+                setDropdownOpen(false);
+            }
+        }
+    };
+    /**
+     * Redirects the user to the Wrapped page with selected time range and length parameters.
+     */
+    function redirectToWrappedPage() {
+        const timeRange = document.getElementById('time_range').value;
+        const length = document.getElementById('length').value;
+
+        // Construct the URL for the wrapped_page view
+        const url = `/wrapped_page/?time_range=${timeRange}&length=${length}`;
+
+        // Redirect to the wrapped page
+        window.location.href = url;
+    }
+
+    /**
+     * Marks which theme button is the active one, for screen readers.
+     *
+     * @param {string} theme - The name of the active theme.
+     */
+    function markActiveTheme(theme) {
+        document.querySelectorAll('[data-theme-choice]').forEach((button) => {
+            button.setAttribute('aria-pressed', button.dataset.themeChoice === theme ? 'true' : 'false');
+        });
+    }
+</script>
+
+</body>
+</html>
