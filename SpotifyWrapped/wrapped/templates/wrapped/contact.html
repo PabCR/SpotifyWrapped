@@ -74,7 +74,9 @@
         /* Card Grid */
         .card-grid {
             display: grid;
-            grid-template-columns: repeat(5, 1fr);
+            /* As many cards per row as fit, so none is cut off at the edge of the screen */
+            width: 100%;
+            grid-template-columns: repeat(auto-fit, 250px);
             gap: 1.5rem;
             justify-content: center;
             align-items: center;
@@ -135,18 +137,6 @@
             outline-offset: 3px;
         }
 
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            .card-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media (max-width: 480px) {
-            .card-grid {
-                grid-template-columns: 1fr;
-            }
-        }
     </style>
 </head>
 <body>
