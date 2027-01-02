@@ -4,6 +4,7 @@
     {% load static %}
     {% load humanize %}
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Your Previous Wrapped</title>
     <style>
         /* Base styles (dark mode by default) */
@@ -13,6 +14,9 @@
             --text-primary: #FFFFFF;
             --text-secondary: #B3B3B3;
             --accent-color: #1DB954;
+            --on-accent: #0D0D0D; /* text on the green: dark reads, white does not */
+            --accent-hover: #17a44b;
+            --accent-text: #1DB954; /* the accent when it is used for text */
             --font-primary: 'Poppins', sans-serif;
         }
 
@@ -23,6 +27,7 @@
             --text-primary: #0D0D0D;
             --text-secondary: #666666;
             --accent-color: #1DB954;
+            --accent-text: #117a37; /* darker green so it reads on a light background */
         }
 
         /* Christmas theme styles */
@@ -32,6 +37,9 @@
             --text-primary: #0D0D0D;
             --text-secondary: #800000;
             --accent-color: #B22222;
+            --on-accent: #FFFFFF;
+            --accent-hover: #8F1B1B;
+            --accent-text: #B22222;
         }
 
         /* Global Styles */
@@ -111,10 +119,11 @@
             box-shadow: 0 6px 12px rgba(0,0,0,0.2);
         }
 
-        .wrapped-card h3 {
+        .wrapped-card h2 {
             margin-top: 0;
+            margin-bottom: 1em;
             font-size: 1.5em;
-            color: var(--accent-color);
+            color: var(--accent-text);
         }
 
         .wrapped-card p {
@@ -133,7 +142,7 @@
         .wrapped-card .actions form button {
             text-decoration: none;
             background: var(--accent-color);
-            color: var(--text-primary);
+            color: var(--on-accent);
             padding: 8px 12px;
             border: none;
             border-radius: 5px;
@@ -144,7 +153,7 @@
 
         .wrapped-card .actions a:hover,
         .wrapped-card .actions form button:hover {
-            background: #17a44b;
+            background: var(--accent-hover);
         }
 
         /* Delete Button Form */
@@ -167,7 +176,7 @@
                 padding: 15px;
             }
 
-            .wrapped-card h3 {
+            .wrapped-card h2 {
                 font-size: 1.3em;
             }
 
@@ -181,6 +190,21 @@
                 padding: 6px 10px;
             }
         }
+
+        /* Keyboard focus */
+        :focus-visible {
+            outline: 3px solid var(--text-primary);
+            outline-offset: 2px;
+        }
+
+        /* Reduce Motion: cards stay in place on hover. */
+        @media (prefers-reduced-motion: reduce) {
+            .wrapped-card,
+            .wrapped-card:hover {
+                transform: none;
+                transition: none;
+            }
+        }
     </style>
 </head>
 <body>
@@ -189,23 +213,23 @@
     
     <div class="persistent-header">
         <div class="left-buttons">
-            <button class="return-home" onclick="location.href='{% url 'home' %}'" title="Return to Home">🏠</button>
-            <button class="save-wrapped" onclick="saveWrapped()" title="Save Wrapped">💾</button>
+            <button type="button" class="return-home" onclick="location.href='{% url 'home' %}'" title="Return to Home" aria-label="Return to home">🏠</button>
+            <button type="button" class="save-wrapped" onclick="saveWrapped()" title="Save Wrapped" aria-label="Save Wrapped">💾</button>
         </div>
         <div class="right-buttons">
-            <button onclick="toggleTheme('dark')" title="Dark Mode">🌙</button>
-            <button onclick="toggleTheme('light')" title="Light Mode">☀️</button>
-            <button onclick="toggleTheme('christmas')" title="Christmas Mode">🎄</button>
+            <button type="button" onclick="toggleTheme('dark')" title="Dark Mode" aria-label="Dark mode" data-theme-choice="dark">🌙</button>
+            <button type="button" onclick="toggleTheme('light')" title="Light Mode" aria-label="Light mode" data-theme-choice="light">☀️</button>
+            <button type="button" onclick="toggleTheme('christmas')" title="Christmas Mode" aria-label="Christmas mode" data-theme-choice="christmas">🎄</button>
         </div>
     </div>
 
-    <div class="main-content">
+    <main class="main-content">
         <h1>Your Previous Wrapped</h1>
         {% if wrapped_data_list %}
             <div class="wrapped-list">
                 {% for wrapped in wrapped_data_list %}
                 <div class="wrapped-card">
-                    <h3>Wrapped for {{ wrapped.created_at|date:"F j, Y" }}</h3>
+                    <h2>Wrapped for {{ wrapped.created_at|date:"F j, Y" }}</h2>
                     <p><strong>Time Range:</strong> {{ wrapped.time_range|title }}</p>
                     <p><strong>Total Minutes Listened:</strong> {{ wrapped.total_minutes|intcomma }} minutes</p>
                     <div class="actions">
@@ -221,7 +245,7 @@
         {% else %}
             <p>You have no previous Wrapped data.</p>
         {% endif %}
-    </div>
+    </main>
 
     <script>
         /**
@@ -246,6 +270,7 @@
 
             // Save the selected theme in localStorage
             localStorage.setItem('theme', theme);
+            markActiveTheme(theme);
         }
 
         /**
@@ -257,6 +282,7 @@
          */
         document.addEventListener('DOMContentLoaded', () => {
             const savedTheme = localStorage.getItem('theme') || 'dark'; // Default to dark
+            markActiveTheme(savedTheme);
             if (savedTheme === 'dark') {
                 // No class needed for dark theme
             } else if (savedTheme === 'light') {
@@ -296,6 +322,17 @@
         function saveWrapped() {
             // Implementation similar to other pages
             alert('Save Wrapped functionality is available on the Home page.');
+        }
+
+        /**
+         * Marks which theme button is the active one, for screen readers.
+         *
+         * @param {string} theme - The name of the active theme.
+         */
+        function markActiveTheme(theme) {
+            document.querySelectorAll('[data-theme-choice]').forEach((button) => {
+                button.setAttribute('aria-pressed', button.dataset.themeChoice === theme ? 'true' : 'false');
+            });
         }
     </script>
 </body>

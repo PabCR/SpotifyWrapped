@@ -13,6 +13,8 @@
             --text-primary: #ffffff;
             --text-secondary: #b3b3b3;
             --accent-color: #1DB954;
+            --on-accent: #121212; /* text on the green: dark reads, white does not */
+            --accent-hover: #1aa34a;
             --bg-overlay: rgba(18, 18, 18, 0.7);
         }
 
@@ -23,6 +25,8 @@
             --text-primary: #121212;
             --text-secondary: #666666;
             --accent-color: #1DB954;
+            --on-accent: #121212;
+            --accent-hover: #1aa34a;
             --bg-overlay: rgba(255, 255, 255, 0.7);
         }
 
@@ -33,6 +37,8 @@
             --text-primary: #064420;
             --text-secondary: #800000;
             --accent-color: #b22222;
+            --on-accent: #ffffff;
+            --accent-hover: #8f1b1b;
             --bg-overlay: rgba(255, 255, 255, 0.9);
         }
 
@@ -45,6 +51,7 @@
 
         header {
             background-color: var(--accent-color);
+            color: var(--on-accent);
             padding: 20px;
             text-align: center;
             position: relative;
@@ -65,8 +72,9 @@
             padding: 20px;
         }
 
-        .container h1 {
+        .container h2 {
             font-size: 2.5em;
+            margin-top: 0.67em;
             margin-bottom: 20px;
         }
 
@@ -80,8 +88,8 @@
         }
 
         .container button {
-            background-color: #e63946;
-            color: var(--text-primary);
+            background-color: #c53030; /* dark enough for white text */
+            color: #ffffff;
             border: none;
             padding: 15px 30px;
             font-size: 1em;
@@ -91,7 +99,7 @@
         }
 
         .container button:hover {
-            background-color: #c53030;
+            background-color: #a82727;
         }
 
         .container a {
@@ -108,19 +116,29 @@
             background-color: var(--accent-color);
             padding: 20px;
             text-align: center;
-            color: var(--bg-primary);
+            color: var(--on-accent);
         }
 
         footer a {
-            color: var(--bg-primary);
+            color: var(--on-accent);
             margin: 0 10px;
             text-decoration: none;
             font-weight: bold;
         }
 
+        /* Keyboard focus */
+        :focus-visible {
+            outline: 3px solid var(--text-primary);
+            outline-offset: 3px;
+        }
+
+        footer :focus-visible {
+            outline-color: var(--on-accent);
+        }
+
         /* Mobile responsiveness */
         @media (max-width: 768px) {
-            .container h1 {
+            .container h2 {
                 font-size: 2em;
             }
 
@@ -152,15 +170,15 @@
     </header>
 
     <!-- Main Content -->
-    <div class="container">
-        <h1>Are You Sure?</h1>
+    <main class="container">
+        <h2>Are You Sure?</h2>
         <p>Deleting your account is permanent and cannot be undone.</p>
         <form method="POST">
             {% csrf_token %}
             <button type="submit">Delete My Account</button>
         </form>
         <a href="{% url 'home' %}">Cancel</a>
-    </div>
+    </main>
 
     <!-- Footer -->
     <footer>

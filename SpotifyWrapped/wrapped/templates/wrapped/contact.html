@@ -10,7 +10,8 @@
             --background-color: #ffffff;
             --text-color: #000000;
             --card-background: #f9f9f9;
-            --highlight-color: #1DB954;
+            --highlight-color: #117a37; /* darker green so headings read on a light background */
+            --btn-text: #121212; /* dark text reads on the green button, white does not */
             --btn-background: #1DB954;
             --btn-hover: #1ED760;
         }
@@ -20,6 +21,7 @@
             --text-color: #ffffff;
             --card-background: #181818;
             --highlight-color: #1DB954;
+            --btn-text: #121212;
             --btn-background: #1DB954;
             --btn-hover: #1ED760;
         }
@@ -31,6 +33,7 @@
             --highlight-color: #800000; /* Secondary text */
             --btn-background: #b22222; /* Accent color */
             --btn-hover: #cc3333; /* Slightly lighter accent for hover */
+            --btn-text: #ffffff;
             --overlay-background: rgba(255, 255, 255, 0.9); /* Background overlay */
         }
 
@@ -110,7 +113,7 @@
         /* Back Button */
         .back-button {
             background-color: var(--btn-background);
-            color: #ffffff;
+            color: var(--btn-text);
             padding: 0.75rem 1.5rem;
             border: none;
             border-radius: 5px;
@@ -125,6 +128,11 @@
 
         .back-button:hover {
             background-color: var(--btn-hover);
+        }
+
+        .back-button:focus-visible {
+            outline: 3px solid var(--text-color);
+            outline-offset: 3px;
         }
 
         /* Responsive Design */

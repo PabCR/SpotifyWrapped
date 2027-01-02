@@ -14,6 +14,9 @@
             --text-primary: #FFFFFF;
             --text-secondary: #B3B3B3;
             --accent-color: #1DB954;
+            --on-accent: #0D0D0D; /* text on the green: dark reads, white does not */
+            --accent-hover: #17a44b;
+            --accent-text: #1DB954; /* the accent when it is used for text */
             --font-primary: 'Poppins', sans-serif;
         }
 
@@ -24,6 +27,7 @@
             --text-primary: #0D0D0D;
             --text-secondary: #666666;
             --accent-color: #1DB954;
+            --accent-text: #117a37; /* darker green so it reads on a light background */
         }
 
         /* Christmas theme styles */
@@ -33,6 +37,9 @@
             --text-primary: #0D0D0D;
             --text-secondary: #800000;
             --accent-color: #B22222;
+            --on-accent: #FFFFFF;
+            --accent-hover: #8F1B1B;
+            --accent-text: #B22222;
         }
 
         /* Global Styles */
@@ -103,7 +110,9 @@
             background-size: cover;
             background-position: center;
             opacity: 0;
-            transition: opacity 1s ease-in-out;
+            /* Hidden slides are also hidden from the keyboard and from screen readers. */
+            visibility: hidden;
+            transition: opacity 1s ease-in-out, visibility 0s linear 1s;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -115,11 +124,13 @@
 
         .slide.active {
             opacity: 1;
+            visibility: visible;
+            transition: opacity 1s ease-in-out;
         }
 
         .slide-content {
             max-width: 90%;
-            color: var(--text-primary);
+            color: #FFFFFF; /* the overlay behind the text is dark in every theme */
             text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
             word-wrap: break-word;
         }
@@ -187,7 +198,7 @@
         #slide5 .song-artist {
             font-size: 1em;
             margin: 0;
-            color: var(--text-secondary);
+            color: #D9D9D9; /* reads on the dark overlay in every theme */
         }
 
         /* Progress Bar */
@@ -197,7 +208,16 @@
             left: 0;
             height: 5px;
             background-color: var(--accent-color);
-            animation: progress 10s linear infinite;
+            width: 0;
+        }
+
+        /* The bar fills while its slide is showing, and stops when the slides are paused. */
+        .slide.active .progress-bar {
+            animation: progress 10s linear forwards;
+        }
+
+        .slides.paused .progress-bar {
+            animation: none;
         }
 
         @keyframes progress {
@@ -220,7 +240,7 @@
         .controls button {
             background: rgba(0, 0, 0, 0.5);
             border: none;
-            color: var(--text-primary);
+            color: #FFFFFF;
             font-size: 2em;
             cursor: pointer;
             pointer-events: all;
@@ -231,6 +251,7 @@
 
         .controls button:hover {
             background: var(--accent-color);
+            color: var(--on-accent);
         }
 
         /* Animations */
@@ -380,7 +401,7 @@
         .slide button {
             background: var(--accent-color);
             border: none;
-            color: var(--text-primary);
+            color: var(--on-accent);
             padding: 10px 20px;
             font-size: 1em;
             cursor: pointer;
@@ -389,7 +410,7 @@
         }
 
         .slide button:hover {
-            background: #17a44b;
+            background: var(--accent-hover);
         }
 
         /* Spotify Logo Animation */
@@ -432,7 +453,7 @@
             top: 0;
             font-size: 1em;
             background: var(--accent-color);
-            color: var(--text-primary);
+            color: var(--on-accent);
             width: 25px;
             height: 25px;
             border-radius: 50%;
@@ -469,6 +490,49 @@
             overflow: hidden;
         }
 
+        /* Keyboard focus */
+        :focus-visible {
+            outline: 3px solid var(--text-primary);
+            outline-offset: 2px;
+        }
+
+        .controls button:focus-visible,
+        .slide button:focus-visible {
+            outline-color: #FFFFFF;
+        }
+
+        /* Read by screen readers only */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Reduce Motion: slides still cross-fade, but nothing slides in, spins or counts down. */
+        @media (prefers-reduced-motion: reduce) {
+            .slide h1,
+            .slide h2,
+            .slide p,
+            .slide ol,
+            .slide button,
+            ol li,
+            .artist-image,
+            .song-image,
+            .spotify-logo {
+                animation: none;
+            }
+
+            .progress-bar {
+                display: none;
+            }
+        }
+
     </style>
 </head>
 <body>
@@ -479,13 +543,14 @@
         <!-- Persistent Header -->
         <div class="persistent-header">
             <div class="left-buttons">
-                <button class="return-home" onclick="location.href='{% url 'home' %}'" title="Return to Home">🏠</button>
-                <button class="save-wrapped" onclick="saveWrapped()" title="Save Wrapped">💾</button>
+                <button type="button" class="return-home" onclick="location.href='{% url 'home' %}'" title="Return to Home" aria-label="Return to home">🏠</button>
+                <button type="button" class="save-wrapped" onclick="saveWrapped()" title="Save Wrapped" aria-label="Save Wrapped">💾</button>
+                <button type="button" id="pauseButton" class="pause-slides" onclick="togglePause()" title="Pause slides" aria-label="Pause slides">⏸️</button>
             </div>
             <div class="right-buttons">
-                <button onclick="toggleTheme('dark')" title="Dark Mode">🌙</button>
-                <button onclick="toggleTheme('light')" title="Light Mode">☀️</button>
-                <button onclick="toggleTheme('christmas')" title="Christmas Mode">🎄</button>
+                <button type="button" onclick="toggleTheme('dark')" title="Dark Mode" aria-label="Dark mode" data-theme-choice="dark">🌙</button>
+                <button type="button" onclick="toggleTheme('light')" title="Light Mode" aria-label="Light mode" data-theme-choice="light">☀️</button>
+                <button type="button" onclick="toggleTheme('christmas')" title="Christmas Mode" aria-label="Christmas mode" data-theme-choice="christmas">🎄</button>
             </div>
         </div>
 
@@ -593,9 +658,12 @@
 
         <!-- Controls -->
         <div class="controls">
-            <button onclick="prevSlide()">❮</button>
-            <button onclick="nextSlide()">❯</button>
+            <button type="button" onclick="prevSlide()" title="Previous slide" aria-label="Previous slide">❮</button>
+            <button type="button" onclick="nextSlide()" title="Next slide" aria-label="Next slide">❯</button>
         </div>
+
+        <!-- Tells screen readers which slide is showing -->
+        <div id="slideStatus" class="sr-only" aria-live="polite"></div>
     </div>
 
     <script>
@@ -614,26 +682,63 @@
         const slideInterval = 10000; // 10 seconds per slide
         let slideTimer;
 
+        const slidesRoot = document.querySelector('.slides');
+        const pauseButton = document.getElementById('pauseButton');
+        const slideStatus = document.getElementById('slideStatus');
+        // True when the visitor asked their device to reduce motion.
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let isPaused = false;
+
+        // Name each slide for screen readers.
+        slides.forEach((slide, idx) => {
+            slide.setAttribute('role', 'group');
+            slide.setAttribute('aria-roledescription', 'slide');
+            slide.setAttribute('aria-label', `${idx + 1} of ${slides.length}`);
+        });
+
         /**
          * Displays a specific slide based on its index.
          *
          * @param {number} index - The index of the slide to display.
+         * @param {boolean} announce - Whether to tell screen readers which slide is showing.
          */
-        function showSlide(index) {
+        function showSlide(index, announce = false) {
             slides.forEach((slide, idx) => {
-                slide.classList.remove('active');
-                if (idx === index) {
-                    slide.classList.add('active');
-                }
+                slide.classList.toggle('active', idx === index);
             });
+            // Slides that change by themselves stay quiet; a change the visitor made is announced.
+            if (announce || isPaused) {
+                slideStatus.textContent = `Slide ${index + 1} of ${slides.length}`;
+            }
+        }
+
+        /**
+         * Stops the automatic transitions.
+         */
+        function stopSlideShow() {
+            clearInterval(slideTimer);
+            slideTimer = null;
+        }
+
+        /**
+         * Starts the slideshow with automatic transitions, counting from now.
+         */
+        function startSlideShow() {
+            stopSlideShow();
+            slideTimer = setInterval(() => nextSlide(false), slideInterval);
         }
 
         /**
          * Moves to the next slide in the slideshow.
+         *
+         * @param {boolean} byVisitor - False when the timer moved the slide.
          */
-        function nextSlide() {
+        function nextSlide(byVisitor = true) {
             currentSlide = (currentSlide + 1) % slides.length;
-            showSlide(currentSlide);
+            showSlide(currentSlide, byVisitor);
+            if (byVisitor && !isPaused) {
+                startSlideShow();
+            }
         }
 
         /**
@@ -641,18 +746,51 @@
          */
         function prevSlide() {
             currentSlide = (currentSlide - 1 + slides.length) % slides.length;
-            showSlide(currentSlide);
+            showSlide(currentSlide, true);
+            if (!isPaused) {
+                startSlideShow();
+            }
         }
 
         /**
-         * Starts the slideshow with automatic transitions.
+         * Pauses or resumes the automatic transitions and updates the pause button.
+         *
+         * @param {boolean} paused - Whether the slides should stop changing by themselves.
          */
-        function startSlideShow() {
-            slideTimer = setInterval(nextSlide, slideInterval);
+        function setPaused(paused) {
+            isPaused = paused;
+            slidesRoot.classList.toggle('paused', paused);
+            pauseButton.textContent = paused ? '▶️' : '⏸️';
+            pauseButton.title = paused ? 'Play slides' : 'Pause slides';
+            pauseButton.setAttribute('aria-label', pauseButton.title);
+            if (paused) {
+                stopSlideShow();
+            } else {
+                startSlideShow();
+            }
         }
 
-        // Start the slideshow
-        startSlideShow();
+        /**
+         * Switches between paused and playing.
+         */
+        function togglePause() {
+            setPaused(!isPaused);
+        }
+
+        // Left and right arrow keys move between slides.
+        document.addEventListener('keydown', (event) => {
+            if (event.target.closest('input, select, textarea')) {
+                return;
+            }
+            if (event.key === 'ArrowRight') {
+                nextSlide();
+            } else if (event.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+
+        // Start the slideshow. With Reduce Motion on it starts paused, and the arrows move it.
+        setPaused(reduceMotion);
 
         /**
          * Toggles the website's theme.
@@ -675,6 +813,7 @@
 
             // Save the selected theme in localStorage
             localStorage.setItem('theme', theme);
+            markActiveTheme(theme);
         }
 
         /**
@@ -682,6 +821,7 @@
          */
         document.addEventListener('DOMContentLoaded', () => {
             const savedTheme = localStorage.getItem('theme') || 'dark'; // Default to dark
+            markActiveTheme(savedTheme);
             if (savedTheme === 'dark') {
                 // No class needed for dark theme
             } else if (savedTheme === 'light') {
@@ -886,6 +1026,16 @@ Time Range: {{ time_range_label|escapejs }}
             }
         }
 
+        /**
+         * Marks which theme button is the active one, for screen readers.
+         *
+         * @param {string} theme - The name of the active theme.
+         */
+        function markActiveTheme(theme) {
+            document.querySelectorAll('[data-theme-choice]').forEach((button) => {
+                button.setAttribute('aria-pressed', button.dataset.themeChoice === theme ? 'true' : 'false');
+            });
+        }
     </script>
 </body>
 </html>

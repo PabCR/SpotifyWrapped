@@ -15,6 +15,8 @@
             --text-primary: #ffffff;
             --text-secondary: #b3b3b3;
             --accent-color: #1DB954;
+            --on-accent: #121212; /* text on the green: dark reads, white does not */
+            --accent-hover: #1aa34a;
             --bg-overlay: rgba(18, 18, 18, 0.7);
         }
 
@@ -25,6 +27,8 @@
             --text-primary: #121212;
             --text-secondary: #666666;
             --accent-color: #1DB954;
+            --on-accent: #121212;
+            --accent-hover: #1aa34a;
             --bg-overlay: rgba(255, 255, 255, 0.7);
         }
 
@@ -35,6 +39,8 @@
             --text-primary: #064420;
             --text-secondary: #800000;
             --accent-color: #b22222;
+            --on-accent: #ffffff;
+            --accent-hover: #8f1b1b;
             --bg-overlay: rgba(255, 255, 255, 0.9);
         }
 
@@ -48,6 +54,7 @@
         /* Header Styles */
         header {
     background-color: var(--accent-color);
+    color: var(--on-accent);
     padding: 15px;
     position: relative;
 }
@@ -114,7 +121,7 @@ header h1 {
 
         .form-section button {
             background-color: var(--accent-color);
-            color: var(--text-primary);
+            color: var(--on-accent);
             border: none;
             padding: 10px 20px;
             font-size: 1em;
@@ -123,7 +130,7 @@ header h1 {
         }
 
         .form-section button:hover {
-            background-color: #1aa34a;
+            background-color: var(--accent-hover);
         }
 
         /* Side by Side Layout */
@@ -170,7 +177,7 @@ header h1 {
             object-fit: cover;
         }
 
-        .list-item div h4 {
+        .list-item div h3 {
             margin: 0;
             font-size: 1em;
             line-height: 1.4;
@@ -187,11 +194,11 @@ header h1 {
             background-color: var(--accent-color);
             padding: 15px;
             text-align: center;
-            color: var(--text-primary);
+            color: var(--on-accent);
         }
 
         footer a {
-            color: var(--text-primary);
+            color: var(--on-accent);
             margin: 0 10px;
             text-decoration: none;
             font-weight: bold;
@@ -239,8 +246,26 @@ header h1 {
             text-align: left;
         }
 
-        .dropdown-item:hover {
+        .dropdown-item:hover,
+        .dropdown-item:focus-visible {
             background-color: var(--accent-color);
+            color: var(--on-accent);
+        }
+
+        /* Keyboard focus */
+        :focus-visible {
+            outline: 3px solid var(--text-primary);
+            outline-offset: 2px;
+        }
+
+        header :focus-visible,
+        footer :focus-visible {
+            outline-color: var(--on-accent);
+        }
+
+        .dropdown :focus-visible {
+            outline-color: var(--text-primary);
+            outline-offset: -3px;
         }
 
         /* Responsive Adjustments */
@@ -285,7 +310,7 @@ header h1 {
             margin-right: 15px;
         }
 
-        .list-item div h4 {
+        .list-item div h3 {
             margin: 0;
             font-size: 1em;
         }
@@ -301,11 +326,11 @@ header h1 {
             background-color: var(--accent-color);
             padding: 15px;
             text-align: center;
-            color: var(--text-primary);
+            color: var(--on-accent);
         }
 
         footer a {
-            color: var(--text-primary);
+            color: var(--on-accent);
             text-decoration: none;
             margin: 0 10px;
         }
@@ -333,12 +358,12 @@ header h1 {
 <header>
     <div class="header-content">
         <div class="theme-icons">
-            <button onclick="toggleTheme('dark')" title="Dark Mode">🌙</button>
-            <button onclick="toggleTheme('light')" title="Light Mode">☀️</button>
-            <button onclick="toggleTheme('christmas')" title="Christmas Mode">🎄</button>
+            <button type="button" onclick="toggleTheme('dark')" title="Dark Mode" aria-label="Dark mode" data-theme-choice="dark">🌙</button>
+            <button type="button" onclick="toggleTheme('light')" title="Light Mode" aria-label="Light mode" data-theme-choice="light">☀️</button>
+            <button type="button" onclick="toggleTheme('christmas')" title="Christmas Mode" aria-label="Christmas mode" data-theme-choice="christmas">🎄</button>
         </div>
         <h1>Your Spotify Wrapped 2024</h1>
-        <button class="settings-button" onclick="toggleDropdown()">⚙️</button>
+        <button type="button" class="settings-button" onclick="toggleDropdown()" title="Settings" aria-label="Settings" aria-haspopup="true" aria-expanded="false" aria-controls="settingsDropdown">⚙️</button>
         <div class="dropdown" id="settingsDropdown">
             <a class="dropdown-item" href="{% url 'logout' %}">Logout</a>
             <a class="dropdown-item" href="{% url 'previous_wrap' %}">View Previous Wrap</a>
@@ -374,9 +399,9 @@ header h1 {
                 <option value="20" {% if length == 20 %}selected{% endif %}>20</option>
             </select>
             <!-- Update Button -->
-            <button type="submit" style="background-color: var(--accent-color); color: var(--text-primary); border: none; padding: 10px 20px; font-size: 1em; cursor: pointer; border-radius: 5px;">Update</button>
+            <button type="submit">Update</button>
             <!-- Generate Wrapped Button -->
-            <button type="button" onclick="redirectToWrappedPage()" style="background-color: var(--accent-color); color: var(--text-primary); border: none; padding: 10px 20px; font-size: 1em; cursor: pointer; border-radius: 5px;">Generate Wrapped</button>
+            <button type="button" onclick="redirectToWrappedPage()">Generate Wrapped</button>
         </form>
     </section>
 
@@ -390,7 +415,7 @@ header h1 {
                 <div class="list-item">
                     <img src="{{ artist.images.0.url }}" alt="{{ artist.name }}">
                     <div>
-                        <h4>{{ artist.name }}</h4>
+                        <h3>{{ artist.name }}</h3>
                         <p>Genres: {{ artist.genres|join:", " }}</p>
                     </div>
                 </div>
@@ -406,7 +431,7 @@ header h1 {
                 <div class="list-item">
                     <img src="{{ track.album.images.0.url }}" alt="{{ track.name }}">
                     <div>
-                        <h4>{{ track.name }}</h4>
+                        <h3>{{ track.name }}</h3>
                         <p>Artist: {{ track.artists.0.name }}</p>
                     </div>
                 </div>
@@ -415,7 +440,7 @@ header h1 {
         </div>
     </div>
 </section>
-
+</main>
 
 <!-- Footer -->
 <footer>
@@ -442,6 +467,7 @@ header h1 {
 
         // Save the selected theme in localStorage
         localStorage.setItem('theme', theme);
+        markActiveTheme(theme);
     }
 
     /**
@@ -449,6 +475,7 @@ header h1 {
      */
     document.addEventListener('DOMContentLoaded', () => {
         const savedTheme = localStorage.getItem('theme') || 'dark'; // Default to dark
+        markActiveTheme(savedTheme);
         if (savedTheme === 'dark') {
             // No class needed for dark theme
         } else if (savedTheme === 'light') {
@@ -463,8 +490,34 @@ header h1 {
      */
     function toggleDropdown() {
         const dropdown = document.getElementById('settingsDropdown');
-        dropdown.classList.toggle('show');
+        setDropdownOpen(!dropdown.classList.contains('show'));
     }
+
+    /**
+     * Opens or closes the settings menu and tells screen readers which state it is in.
+     *
+     * @param {boolean} open - Whether the menu should be open.
+     */
+    function setDropdownOpen(open) {
+        const dropdown = document.getElementById('settingsDropdown');
+        const button = document.querySelector('.settings-button');
+        dropdown.classList.toggle('show', open);
+        button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    /**
+     * Closes the settings menu on Escape and puts focus back on its button.
+     */
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') {
+            return;
+        }
+        const dropdown = document.getElementById('settingsDropdown');
+        if (dropdown && dropdown.classList.contains('show')) {
+            setDropdownOpen(false);
+            document.querySelector('.settings-button').focus();
+        }
+    });
 
     /**
      * Closes the dropdown menu if a click occurs outside of the menu.
@@ -475,7 +528,7 @@ header h1 {
         if (!event.target.matches('.settings-button')) {
             const dropdown = document.getElementById('settingsDropdown');
             if (dropdown && dropdown.classList.contains('show')) {
-                dropdown.classList.remove('show');
+                setDropdownOpen(false);
             }
         }
     };
@@ -491,6 +544,17 @@ header h1 {
 
         // Redirect to the wrapped page
         window.location.href = url;
+    }
+
+    /**
+     * Marks which theme button is the active one, for screen readers.
+     *
+     * @param {string} theme - The name of the active theme.
+     */
+    function markActiveTheme(theme) {
+        document.querySelectorAll('[data-theme-choice]').forEach((button) => {
+            button.setAttribute('aria-pressed', button.dataset.themeChoice === theme ? 'true' : 'false');
+        });
     }
 </script>
 

@@ -15,6 +15,7 @@
             --text-primary: #ffffff;
             --text-secondary: #b3b3b3;
             --accent-color: #1DB954;
+            --accent-text: #1DB954; /* the accent when it is used for text */
         }
 
         /* Light mode styles */
@@ -24,6 +25,7 @@
             --text-primary: #121212;
             --text-secondary: #666666;
             --accent-color: #1DB954;
+            --accent-text: #117a37; /* darker green so it reads on a light background */
         }
 
         /* Christmas theme styles */
@@ -33,6 +35,7 @@
             --text-primary: #064420;
             --text-secondary: #800000;
             --accent-color: #b22222;
+            --accent-text: #b22222;
         }
 
         body {
@@ -124,7 +127,7 @@
         }
         .wrapped-title {
             cursor: pointer;
-            color: var(--accent-color);
+            color: var(--accent-text);
             transition: color 0.3s ease;
         }
     
@@ -235,18 +238,41 @@
         .wrapped-details ul li {
             margin: 5px 0;
         }
+
+        .wrapped-details a {
+            color: var(--accent-text);
+        }
+
+        /* Keyboard focus */
+        :focus-visible {
+            outline: 3px solid var(--text-primary);
+            outline-offset: 2px;
+        }
+
+        .wrapped-summary:focus-visible {
+            outline-offset: -3px;
+        }
+
+        /* Reduce Motion: cards stay in place on hover. */
+        @media (prefers-reduced-motion: reduce) {
+            .wrapped-card,
+            .wrapped-card:hover {
+                transform: none;
+                transition: none;
+            }
+        }
     </style>
 </head>
 <body>
 
     <!-- Header -->
     <header>
-        <a href="{% url 'home' %}" class="back-button" title="Back to Home">🏠</a>
+        <a href="{% url 'home' %}" class="back-button" title="Back to Home" aria-label="Back to home">🏠</a>
         <h1>Your Profile</h1>
         <div class="theme-icons">
-            <button onclick="toggleTheme('dark')" title="Dark Mode">🌙</button>
-            <button onclick="toggleTheme('light')" title="Light Mode">☀️</button>
-            <button onclick="toggleTheme('christmas')" title="Christmas Mode">🎄</button>
+            <button type="button" onclick="toggleTheme('dark')" title="Dark Mode" aria-label="Dark mode" data-theme-choice="dark">🌙</button>
+            <button type="button" onclick="toggleTheme('light')" title="Light Mode" aria-label="Light mode" data-theme-choice="light">☀️</button>
+            <button type="button" onclick="toggleTheme('christmas')" title="Christmas Mode" aria-label="Christmas mode" data-theme-choice="christmas">🎄</button>
         </div>
     </header>
 
@@ -276,7 +302,7 @@
                     {% for wrapped in wrapped_data_list %}
                         <div class="wrapped-card" onclick="toggleDetails('details-{{ wrapped.id }}')">
                             <!-- Summary View -->
-                            <div class="wrapped-summary">
+                            <div class="wrapped-summary" role="button" tabindex="0" aria-expanded="false" aria-controls="details-{{ wrapped.id }}" onkeydown="toggleDetailsOnKey(event, 'details-{{ wrapped.id }}')">
                                 <div class="thumbnail">
                                     {% if wrapped.top_tracks.all|length > 0 %}
                                         <img src="{{ wrapped.top_tracks.all.0.artist.tracks.first.album_image_url }}" 
@@ -356,6 +382,7 @@
 
             // Save the selected theme in localStorage
             localStorage.setItem('theme', theme);
+            markActiveTheme(theme);
         }
 
         /**
@@ -368,6 +395,7 @@
         // Apply saved theme preference on page load
         document.addEventListener('DOMContentLoaded', () => {
             const savedTheme = localStorage.getItem('theme') || 'dark'; // Default to dark
+            markActiveTheme(savedTheme);
             if (savedTheme === 'dark') {
                 // No class needed for dark theme
             } else if (savedTheme === 'light') {
@@ -387,7 +415,38 @@
          */
         function toggleDetails(id) {
             const details = document.getElementById(id);
-            details.style.display = details.style.display === "block" ? "none" : "block";
+            const open = details.style.display !== "block";
+            details.style.display = open ? "block" : "none";
+
+            // Tell screen readers whether the card is open.
+            const summary = document.querySelector(`[aria-controls="${id}"]`);
+            if (summary) {
+                summary.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+        }
+
+        /**
+         * Opens or closes a card from the keyboard with Enter or Space.
+         *
+         * @param {KeyboardEvent} event - The key press on the card's summary.
+         * @param {string} id - The ID of the details element to toggle.
+         */
+        function toggleDetailsOnKey(event, id) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                toggleDetails(id);
+            }
+        }
+
+        /**
+         * Marks which theme button is the active one, for screen readers.
+         *
+         * @param {string} theme - The name of the active theme.
+         */
+        function markActiveTheme(theme) {
+            document.querySelectorAll('[data-theme-choice]').forEach((button) => {
+                button.setAttribute('aria-pressed', button.dataset.themeChoice === theme ? 'true' : 'false');
+            });
         }
     </script>
 
