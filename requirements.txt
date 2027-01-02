@@ -1,8 +1,8 @@
-Django==5.1.1
-whitenoise==6.8.2
-python-dotenv==1.0.1
-requests==2.31.0
+Django==5.2.20
+whitenoise==6.12.0
+python-dotenv==1.2.5
+requests==2.34.2
 openai>=1.109.1
 django-extensions==3.2.3
-psycopg2-binary==2.9.9
-dj-database-url==2.1.0
+psycopg2-binary==2.9.13
+dj-database-url==2.3.0
